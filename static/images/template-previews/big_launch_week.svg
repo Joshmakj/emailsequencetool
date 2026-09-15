@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a20e41"/>
+      <stop offset="100%" stop-color="#ea2e5d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1700" rx="36" fill="#f5f0f2"/>
+  <rect width="1200" height="450" rx="36" fill="url(#hero)"/>
+  <text x="600" y="125" text-anchor="middle" fill="#ffe8ee" font-size="40" font-family="Segoe UI, Arial, sans-serif" letter-spacing="4">TOP PICK CAMPAIGN</text>
+  <text x="600" y="250" text-anchor="middle" fill="#ffffff" font-size="84" font-family="Georgia, Times New Roman, serif" font-weight="700">Big Launch Week</text>
+  <text x="600" y="340" text-anchor="middle" fill="#ffe4ec" font-size="52" font-family="Segoe UI, Arial, sans-serif">A bold promo layout made for high click-through.</text>
+
+  <rect x="80" y="540" width="1040" height="220" rx="30" fill="none" stroke="#f297ac" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="600" y="628" text-anchor="middle" fill="#c61a4e" font-size="44" font-family="Segoe UI, Arial, sans-serif" letter-spacing="5">LIMITED CODE</text>
+  <text x="600" y="708" text-anchor="middle" fill="#a60e3e" font-size="82" font-family="Segoe UI, Arial, sans-serif" font-weight="700">LAUNCH25</text>
+
+  <rect x="80" y="790" width="500" height="140" rx="22" fill="#f6eef1" stroke="#edb7c5" stroke-width="2"/>
+  <rect x="620" y="790" width="500" height="140" rx="22" fill="#f6eef1" stroke="#edb7c5" stroke-width="2"/>
+  <text x="110" y="845" fill="#d02256" font-size="42" font-family="Segoe UI, Arial, sans-serif">Offer window</text>
+  <text x="110" y="905" fill="#9a0f3f" font-size="56" font-family="Segoe UI, Arial, sans-serif" font-weight="700">72 hours</text>
+  <text x="650" y="845" fill="#d02256" font-size="42" font-family="Segoe UI, Arial, sans-serif">Savings</text>
+  <text x="650" y="905" fill="#9a0f3f" font-size="56" font-family="Segoe UI, Arial, sans-serif" font-weight="700">Up to 25%</text>
+
+  <rect x="80" y="980" width="1040" height="220" fill="#f8f3f5" stroke="#eeb7c5" stroke-width="2"/>
+  <text x="110" y="1048" fill="#d2144d" font-size="40" font-family="Segoe UI, Arial, sans-serif" letter-spacing="3">WHAT YOU UNLOCK</text>
+  <text x="110" y="1120" fill="#93133d" font-size="46" font-family="Segoe UI, Arial, sans-serif">Premium templates, smarter audience targeting,</text>
+  <text x="110" y="1190" fill="#93133d" font-size="46" font-family="Segoe UI, Arial, sans-serif">and launch analytics to improve campaign results faster.</text>
+
+  <rect x="80" y="1240" width="320" height="140" rx="22" fill="#f6eef1" stroke="#edb7c5" stroke-width="2"/>
+  <rect x="440" y="1240" width="320" height="140" rx="22" fill="#f6eef1" stroke="#edb7c5" stroke-width="2"/>
+  <rect x="800" y="1240" width="320" height="140" rx="22" fill="#f6eef1" stroke="#edb7c5" stroke-width="2"/>
+  <text x="240" y="1290" text-anchor="middle" fill="#d2144d" font-size="40" font-family="Segoe UI, Arial, sans-serif">TEMPLATES</text>
+  <text x="240" y="1345" text-anchor="middle" fill="#a11040" font-size="56" font-family="Segoe UI, Arial, sans-serif" font-weight="700">120+</text>
+  <text x="600" y="1290" text-anchor="middle" fill="#d2144d" font-size="40" font-family="Segoe UI, Arial, sans-serif">AVG CTR LIFT</text>
+  <text x="600" y="1345" text-anchor="middle" fill="#a11040" font-size="56" font-family="Segoe UI, Arial, sans-serif" font-weight="700">+18%</text>
+  <text x="960" y="1290" text-anchor="middle" fill="#d2144d" font-size="40" font-family="Segoe UI, Arial, sans-serif">SUPPORT</text>
+  <text x="960" y="1345" text-anchor="middle" fill="#a11040" font-size="56" font-family="Segoe UI, Arial, sans-serif" font-weight="700">24/7</text>
+</svg>

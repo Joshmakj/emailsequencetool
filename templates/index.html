@@ -1,0 +1,1431 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Marketing Email{% endblock %}
+
+{% block page_css %}
+.main {
+  padding: 28px;
+  background: linear-gradient(180deg, #fffdfd 0%, #fdf9fc 100%);
+  overflow: auto;
+}
+
+.hero-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 280px;
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-soft) 100%);
+  box-shadow: 0 26px 52px rgba(133, 0, 79, 0.26);
+  color: #ffffff;
+}
+
+.hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 40%);
+  pointer-events: none;
+}
+
+.hero-copy {
+  z-index: 2;
+  max-width: 64%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.hero-brand-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 18px;
+}
+
+.hero-subtitle {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.hero-title {
+  font-size: clamp(32px, 3.25vw, 56px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+  max-width: 900px;
+}
+
+.hero-text {
+  font-size: clamp(15px, 1.2vw, 21px);
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 840px;
+}
+
+.hero-visual {
+  position: relative;
+  z-index: 2;
+  width: min(33%, 360px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero-visual img {
+  width: 100%;
+  max-width: 300px;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 20px rgba(75, 0, 46, 0.35));
+}
+
+.hero-badge {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+}
+
+.badge-mail { top: 14px; right: 8px; }
+.badge-chart { bottom: 20px; left: 8px; }
+.badge-rocket { top: 88px; left: -12px; }
+
+.section-head {
+  margin: 28px 0 20px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.section-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.section-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.section-link:hover { text-decoration: underline; }
+
+.cards {
+  display: none;
+}
+
+.template-card {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(236, 217, 228, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #fff8fb 100%);
+  box-shadow: 0 24px 60px rgba(102, 37, 89, 0.09);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+}
+
+.template-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(236, 217, 228, 1);
+  box-shadow: 0 34px 88px rgba(102, 37, 89, 0.14);
+}
+
+.card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-media {
+  min-height: 232px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fcf3fb 0%, #fff9fc 100%);
+  border-bottom: 1px solid rgba(236, 217, 228, 0.95);
+  padding: 18px;
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.template-card:hover .card-media img {
+  transform: scale(1.04);
+}
+
+.template-card:hover .card-media img { transform: scale(1.06); }
+
+.card-content {
+  padding: 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  flex: 1;
+  gap: 10px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(237, 215, 226, 0.9);
+  background: #fff5fb;
+  color: var(--brand);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 11px;
+}
+
+.card-menu {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #ecd9e4;
+  background: #fff;
+  color: #7b6178;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-menu:hover {
+  color: var(--brand);
+  border-color: #dfbcd0;
+  background: #fdf6fa;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #32162f;
+}
+
+.card-copy {
+  margin: 0;
+  color: #72596e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.card-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #997f95;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.card-btn {
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 58%, var(--brand-soft) 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(133, 0, 79, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(133, 0, 79, 0.24);
+}
+
+.card-btn-secondary {
+  border: 1px solid #e9c7da;
+  border-radius: 11px;
+  background: #fff3fb;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-btn-secondary:hover {
+  border-color: #dcaac8;
+  color: #ffffff;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-dark) 100%);
+}
+
+.sub-link {
+  margin-top: 20px;
+  display: none;
+  inline-block;
+  font-size: 14px;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sub-link:hover { text-decoration: underline; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.placeholder-view {
+  border: 1px dashed #e8d1df;
+  border-radius: 18px;
+  background: #fff8fc;
+  color: #72596e;
+  padding: 28px;
+}
+
+.placeholder-title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  color: #3a1936;
+}
+
+.onboard-shell {
+  margin-top: 26px;
+  border: 1px solid #ecd8e4;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fffafd 100%);
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(65, 26, 53, 0.08);
+}
+
+.onboard-head {
+  padding: 22px 24px 20px;
+  border-bottom: 1px solid #efe3ea;
+  background: linear-gradient(120deg, #ffffff 0%, #fef7fb 100%);
+}
+
+.onboard-title {
+  margin: 0;
+  font-size: clamp(28px, 2vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #31112c;
+  font-weight: 700;
+}
+
+.onboard-sub {
+  margin: 10px 0 10px;
+  color: #9a7f95;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.onboard-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #f1e8ef;
+  overflow: hidden;
+}
+
+.onboard-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand) 0%, var(--brand-mid) 100%);
+  transition: width 0.25s ease;
+}
+
+.onboard-main {
+  display: grid;
+  grid-template-columns: 320px minmax(320px, 1fr);
+  min-height: 380px;
+}
+
+.onboard-steps {
+  border-right: 1px solid #efe3ea;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fffcfe;
+}
+
+.onboard-step {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #291128;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.onboard-step:hover {
+  background: #fbf3f9;
+  border-color: #efd5e6;
+}
+
+.onboard-step.active {
+  background: #f6e9f1;
+  border-color: #e8c7dc;
+  box-shadow: 0 6px 14px rgba(133, 0, 79, 0.1);
+}
+
+.onboard-step.active[data-step="2"] {
+  background: #e6f9ed;
+  border-color: #a7e0b4;
+  color: #1f5f32;
+}
+
+.onboard-step.active[data-step="2"] .step-dot,
+.onboard-step.active[data-step="2"] .step-dot i {
+  border-color: #22c55e;
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid #d7bfd1;
+  display: grid;
+  place-items: center;
+  color: #c7b2c1;
+  flex: 0 0 auto;
+}
+
+.onboard-step.active .step-dot {
+  border-color: #cfb2c6;
+  color: #b694af;
+}
+
+.onboard-step.completed .step-dot {
+  border-color: #22c55e;
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.onboard-panel {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  align-items: start;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.onboard-copy h3 {
+  margin: 0 0 10px;
+  color: #2c1130;
+  font-size: clamp(28px, 1.9vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.onboard-copy p {
+  margin: 0 0 16px;
+  color: #876e86;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 530px;
+}
+
+.onboard-copy .onboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.onboard-primary-btn {
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 100%);
+  box-shadow: 0 10px 22px rgba(133, 0, 79, 0.22);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 16px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.onboard-primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(133, 0, 79, 0.24);
+}
+
+.onboard-actions-right {
+  display: none;
+}
+
+.onboard-how {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.onboard-how .play {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+}
+
+.onboard-visual {
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f4e4ee 0%, #fcf4fa 100%);
+  border: 1px solid #ecd9e4;
+  min-height: 260px;
+  display: grid;
+  place-items: start center;
+  position: relative;
+  overflow: hidden;
+}
+
+.onboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.onboard-primary-btn {
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 100%);
+  box-shadow: 0 10px 22px rgba(133, 0, 79, 0.22);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 16px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.onboard-primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(133, 0, 79, 0.24);
+}
+
+.onboard-actions-right {
+  display: none;
+}
+
+/* iframe used to load right-panel pages */
+.onboard-visual iframe.onboard-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.illustration {
+  position: relative;
+  width: min(92%, 420px);
+  height: 270px;
+}
+
+.ill-card {
+  position: absolute;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #eddde7;
+  box-shadow: 0 8px 18px rgba(78, 39, 67, 0.09);
+}
+
+.ill-line {
+  height: 10px;
+  border-radius: 999px;
+  background: #e8dae5;
+}
+
+.ill-line.strong { background: #ccb2c6; }
+
+.ill-btn {
+  border-radius: 8px;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 100%);
+}
+
+.ill-connector {
+  position: absolute;
+  border: 2px solid #c9a5c0;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.ill-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, #f7c3dd 0%, #e798c3 100%);
+  flex: 0 0 auto;
+}
+
+.ill-card.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.onboard-preview {
+  display: none;
+}
+
+.onboard-preview.active {
+  display: block;
+}
+
+.dashboard-insights {
+  margin-top: 18px;
+  display: grid;
+  gap: 18px;
+}
+
+.dashboard-top-stats {
+  margin-bottom: 16px;
+}
+
+.insight-grid-top {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quick-stat {
+  border-radius: 16px;
+  border: 1px solid #8f2c69;
+  background: linear-gradient(155deg, #8f2c69 0%, #a33a78 55%, #b64b89 100%);
+  box-shadow: 0 12px 24px rgba(116, 32, 82, 0.24);
+  overflow: hidden;
+}
+
+.quick-stat-main {
+  padding: 16px 16px 12px;
+}
+
+.quick-stat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 233, 247, 0.96);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.quick-stat-title i {
+  width: 18px;
+  height: 18px;
+}
+
+.quick-stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffe6f4;
+}
+
+.quick-stat-value {
+  margin: 10px 0 0;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.quick-stat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 11px 14px 13px;
+  background: rgba(129, 32, 92, 0.32);
+  backdrop-filter: blur(2px);
+}
+
+.quick-stat-actions a {
+  color: #ffe8f6;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-stat-actions a:hover {
+  text-decoration: underline;
+}
+
+.quick-stat-actions i {
+  width: 15px;
+  height: 15px;
+}
+
+.insight-card {
+  border-radius: 16px;
+  border: 1px solid #ecd9e4;
+  background: linear-gradient(180deg, #fff 0%, #fff8fc 100%);
+  box-shadow: 0 12px 28px rgba(78, 39, 67, 0.08);
+  overflow: hidden;
+}
+
+.insight-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid #efe2ea;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insight-head h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #2e1230;
+  letter-spacing: -0.01em;
+}
+
+.view-all-btn {
+  border: 1px solid #e9cfe0;
+  background: #f8ebf3;
+  color: var(--brand);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.view-all-btn:hover {
+  background: #f4dfec;
+}
+
+.insight-table-head {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #806782;
+  background: #faf1f7;
+  border-bottom: 1px solid #efe2ea;
+}
+
+.insight-empty {
+  min-height: 170px;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  color: #836f84;
+  text-align: center;
+}
+
+.insight-empty i {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  color: var(--brand);
+}
+
+.insight-table-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.insight-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #332437;
+  border-bottom: 1px solid #f1e6ee;
+}
+
+.insight-row.two-col {
+  grid-template-columns: 1fr 1fr;
+}
+
+.insight-row:last-child {
+  border-bottom: none;
+}
+
+.insight-row .muted {
+  color: #7a667d;
+}
+
+.insight-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.kpi {
+  border: 1px solid #ecd9e4;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+}
+
+.kpi-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7b6480;
+  font-size: 14px;
+}
+
+.kpi-title i {
+  width: 15px;
+  height: 15px;
+}
+
+.kpi-value {
+  margin-top: 10px;
+  font-size: 34px;
+  line-height: 1;
+  color: #2c1331;
+  font-weight: 700;
+}
+
+.range-pill {
+  border: 1px solid #ead8e4;
+  border-radius: 10px;
+  padding: 7px 11px;
+  background: #fff;
+  color: #7b6682;
+  font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .hero-card {
+    padding: 22px;
+    min-height: auto;
+    flex-direction: column;
+  }
+
+  .hero-copy { max-width: 100%; }
+
+  .hero-visual {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .hero-visual img { max-width: 190px; }
+
+  .onboard-main {
+    grid-template-columns: 1fr;
+  }
+
+  .onboard-steps {
+    border-right: 0;
+    border-bottom: 1px solid #efe3ea;
+  }
+
+  .onboard-panel {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .insight-grid-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .insight-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .main { padding: 18px; }
+  .cards { grid-template-columns: 1fr; }
+
+  .onboard-head {
+    padding: 16px 14px 14px;
+  }
+
+  .onboard-title {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .onboard-copy h3 {
+    font-size: 24px;
+  }
+
+  .onboard-copy p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .insight-grid-top {
+    grid-template-columns: 1fr;
+  }
+
+  .insight-table-head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="main">
+  <div id="home-view" class="view active">
+    <section class="hero-card">
+      <div class="hero-copy">
+        <div class="hero-brand">
+          <div class="hero-brand-dot">&#10022;</div>
+          <div>
+            <p style="margin:0;font-size:33px;font-weight:800;line-height:1;letter-spacing:-0.02em;">Falayn</p>
+            <p class="hero-subtitle">Email Sequencing Tool</p>
+          </div>
+        </div>
+
+        <div>
+          <h1 class="hero-title">Follow-up Email Sequencing Dashboard</h1>
+          <p class="hero-text">Automate personalized follow-up sequences, boost reply rates, and nurture leads with smart email automation.</p>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="hero-badge badge-mail">&#9993;</span>
+        <span class="hero-badge badge-chart">&#9681;</span>
+        <span class="hero-badge badge-rocket">&#10148;</span>
+        <img src="{% static 'images/aut-Photoroom.png' %}" alt="Assistant robot illustration" />
+      </div>
+    </section>
+
+    <section class="onboard-shell">
+      <header class="onboard-head">
+        <h2 class="onboard-title">Get started with Falayn</h2>
+        <p class="onboard-sub">Complete the getting started steps below</p>
+        <div class="onboard-progress-track">
+          <div class="onboard-progress-fill" id="onboard-progress-fill"></div>
+        </div>
+      </header>
+
+      <div class="onboard-main">
+        <div class="onboard-steps">
+          <button class="onboard-step active" type="button" data-step="0">
+            <span class="step-dot"><i data-feather="check" style="width:14px;height:14px;"></i></span>
+            <span>Add your contacts</span>
+          </button>
+          <button class="onboard-step" type="button" data-step="1">
+            <span class="step-dot"><i data-feather="check" style="width:14px;height:14px;"></i></span>
+            <span>Create your first email</span>
+          </button>
+          <button class="onboard-step" type="button" data-step="2">
+            <span class="step-dot"><i data-feather="check" style="width:14px;height:14px;"></i></span>
+            <span>Send your first campaign</span>
+          </button>
+        </div>
+
+        <div class="onboard-panel">
+          <div class="onboard-copy">
+            <h3 id="onboard-title">Add contacts to start sending emails</h3>
+            <p id="onboard-copy">Upload a file, paste contacts, or sync from another tool to start sending campaigns right away.</p>
+            <div class="onboard-actions">
+              <button type="button" class="onboard-primary-btn" id="onboard-cta">Add contacts</button>
+            </div>
+          </div>
+
+          <div class="onboard-visual">
+            <div class="onboard-preview active" data-preview="0">
+              <div class="illustration">
+                <div class="ill-card row" style="left:20px;top:28px;width:170px;">
+                  <div class="ill-avatar"></div>
+                  <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                    <div class="ill-line strong" style="width:66%;"></div>
+                    <div class="ill-line" style="width:52%;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:20px;top:96px;width:170px;">
+                  <div class="ill-avatar" style="background:linear-gradient(140deg,#ffd3df 0%,#ef8cb1 100%);"></div>
+                  <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                    <div class="ill-line strong" style="width:58%;"></div>
+                    <div class="ill-line" style="width:48%;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:20px;top:164px;width:170px;">
+                  <div class="ill-avatar" style="background:linear-gradient(140deg,#ffe1d7 0%,#f0a98e 100%);"></div>
+                  <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                    <div class="ill-line strong" style="width:62%;"></div>
+                    <div class="ill-line" style="width:40%;"></div>
+                  </div>
+                </div>
+                <div class="ill-connector" style="left:188px;top:55px;width:55px;height:53px;"></div>
+                <div class="ill-connector" style="left:188px;top:124px;width:55px;height:50px;"></div>
+                <div class="ill-card row" style="left:232px;top:114px;width:154px;">
+                  <i data-feather="mail" style="width:22px;height:22px;color:var(--brand);"></i>
+                  <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                    <div class="ill-line strong" style="width:56%;"></div>
+                    <div class="ill-line" style="width:42%;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:230px;top:18px;width:116px;height:54px;">
+                  <div class="ill-avatar" style="width:18px;height:18px;background:linear-gradient(140deg,#f8c7e4 0%,#e7a0cc 100%);"></div>
+                  <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+                    <div class="ill-line strong" style="width:58%;height:8px;"></div>
+                    <div class="ill-line" style="width:48%;height:6px;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:96px;top:228px;width:126px;height:48px;">
+                  <div class="ill-avatar" style="width:16px;height:16px;background:linear-gradient(140deg,#d7d1e2 0%,#f2e8ef 100%);"></div>
+                  <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+                    <div class="ill-line strong" style="width:48%;height:8px;"></div>
+                    <div class="ill-line" style="width:62%;height:6px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onboard-preview" data-preview="1">
+              <div class="illustration">
+                <div class="ill-card" style="left:78px;top:18px;width:250px;height:262px;background:#f7ecf3;">
+                  <div class="ill-line" style="position:absolute;left:16px;top:14px;width:76px;height:8px;"></div>
+                  <div class="ill-line strong" style="position:absolute;left:90px;top:52px;width:90px;height:10px;"></div>
+                  <div class="ill-line" style="position:absolute;left:84px;top:72px;width:102px;height:8px;"></div>
+                  <div style="position:absolute;left:24px;top:98px;width:202px;height:120px;border-radius:8px;background:linear-gradient(145deg,#f3dbe8,#fff);border:1px solid #e7d2df;"></div>
+                  <div class="ill-btn" style="position:absolute;left:64px;bottom:18px;width:120px;height:34px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onboard-preview" data-preview="2">
+              <div class="illustration">
+                <div class="ill-card" style="left:52px;top:22px;width:300px;height:250px;border-radius:16px;">
+                  <div class="ill-line strong" style="position:absolute;right:16px;top:18px;width:118px;height:10px;"></div>
+                  <div style="position:absolute;left:16px;top:52px;right:16px;height:1px;background:#ecdeea;"></div>
+                  <div class="ill-line strong" style="position:absolute;left:20px;top:76px;width:62px;height:8px;"></div>
+                  <div class="ill-line" style="position:absolute;left:96px;top:75px;width:178px;height:10px;"></div>
+                  <div style="position:absolute;left:16px;top:106px;right:16px;height:1px;background:#ecdeea;"></div>
+                  <div class="ill-line strong" style="position:absolute;left:20px;top:130px;width:76px;height:8px;"></div>
+                  <div class="ill-line" style="position:absolute;left:106px;top:129px;width:168px;height:10px;"></div>
+                  <div style="position:absolute;left:16px;top:160px;right:16px;height:1px;background:#ecdeea;"></div>
+                  <div style="position:absolute;left:102px;top:176px;width:104px;height:58px;border-radius:999px 999px 0 0;background:#f2e7ef;"></div>
+                </div>
+                <div class="ill-card row" style="left:30px;top:2px;width:138px;transform:rotate(-11deg);">
+                  <i data-feather="mail" style="width:19px;height:19px;color:var(--brand);"></i>
+                  <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+                    <div class="ill-line strong" style="width:52%;"></div>
+                    <div class="ill-line" style="width:62%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onboard-preview" data-preview="3">
+              <div class="illustration">
+                <div style="position:absolute;left:16px;top:22px;width:236px;height:220px;border-radius:18px;background:linear-gradient(150deg,var(--brand) 0%,var(--brand-mid) 100%);"></div>
+                <div class="ill-card" style="left:98px;top:52px;width:264px;height:170px;border-radius:16px;">
+                  <div class="ill-line strong" style="position:absolute;right:22px;top:28px;width:106px;height:10px;"></div>
+                  <div class="ill-line" style="position:absolute;right:38px;top:52px;width:90px;height:9px;"></div>
+                  <div class="ill-line" style="position:absolute;right:28px;top:78px;width:126px;height:8px;"></div>
+                  <div style="position:absolute;right:30px;top:115px;width:112px;height:25px;border-radius:7px;border:1px solid var(--brand);"></div>
+                  <div class="ill-btn" style="position:absolute;right:30px;top:146px;width:112px;height:26px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onboard-preview" data-preview="4">
+              <div class="illustration">
+                <div class="ill-card" style="left:120px;top:26px;width:250px;height:246px;background:#f6ecf4;">
+                  <div class="ill-line" style="position:absolute;left:26px;top:20px;width:190px;"></div>
+                  <div class="ill-line strong" style="position:absolute;left:38px;top:50px;width:164px;"></div>
+                  <div style="position:absolute;left:20px;top:100px;width:210px;height:102px;background:linear-gradient(145deg,#f0d8e6,#fff);border-radius:10px;border:1px solid #e8d4e1;"></div>
+                  <div class="ill-btn" style="position:absolute;left:60px;bottom:20px;width:120px;height:34px;"></div>
+                </div>
+                <div class="ill-card row" style="left:14px;top:82px;width:170px;">
+                  <i data-feather="play-circle" style="width:17px;height:17px;color:var(--brand);"></i>
+                  <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+                    <div class="ill-line strong" style="width:56%;"></div>
+                    <div class="ill-line" style="width:78%;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:42px;top:136px;width:142px;">
+                  <i data-feather="clock" style="width:17px;height:17px;color:var(--brand);"></i>
+                  <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+                    <div class="ill-line strong" style="width:50%;"></div>
+                    <div class="ill-line" style="width:66%;"></div>
+                  </div>
+                </div>
+                <div class="ill-card row" style="left:38px;top:190px;width:154px;">
+                  <i data-feather="mail" style="width:17px;height:17px;color:var(--brand);"></i>
+                  <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+                    <div class="ill-line strong" style="width:52%;"></div>
+                    <div class="ill-line" style="width:70%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="dashboard-view" class="view">
+    <section class="dashboard-top-stats">
+      <div class="insight-grid-top">
+        <article class="quick-stat">
+          <div class="quick-stat-main">
+            <div class="quick-stat-title">
+              <span class="quick-stat-icon"><i data-feather="users"></i></span>
+              <span>Total Contacts</span>
+            </div>
+            <p class="quick-stat-value">{{ dashboard_stats.total_contacts|default:0 }}</p>
+          </div>
+          <div class="quick-stat-actions">
+            <a href="{% url 'contact' %}"><i data-feather="plus"></i>Manage Contacts</a>
+            <a href="{% url 'contact_import_page' %}"><i data-feather="upload"></i>Import Contact</a>
+          </div>
+        </article>
+
+        <article class="quick-stat">
+          <div class="quick-stat-main">
+            <div class="quick-stat-title">
+              <span class="quick-stat-icon"><i data-feather="send"></i></span>
+              <span>Emails Sent</span>
+            </div>
+            <p class="quick-stat-value">{{ dashboard_stats.sent_emails|default:0 }}</p>
+          </div>
+          <div class="quick-stat-actions">
+            <a href="{% url 'sent_emails' %}"><i data-feather="mail"></i>View Sent</a>
+          </div>
+        </article>
+
+        <article class="quick-stat">
+          <div class="quick-stat-main">
+            <div class="quick-stat-title">
+              <span class="quick-stat-icon"><i data-feather="alert-triangle"></i></span>
+              <span>Email Failures</span>
+            </div>
+            <p class="quick-stat-value">{{ dashboard_stats.failed_emails|default:0 }}</p>
+          </div>
+          <div class="quick-stat-actions">
+            <a href="{% url 'sequences' %}"><i data-feather="activity"></i>Check Sequence Logs</a>
+          </div>
+        </article>
+
+        <article class="quick-stat">
+          <div class="quick-stat-main">
+            <div class="quick-stat-title">
+              <span class="quick-stat-icon"><i data-feather="zap"></i></span>
+              <span>Active Automations</span>
+            </div>
+            <p class="quick-stat-value">{{ dashboard_stats.active_automations|default:0 }}</p>
+          </div>
+          <div class="quick-stat-actions">
+            <a href="{% url 'email_sequence' %}"><i data-feather="plus"></i>Create Sequence</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="dashboard-insights">
+      <article class="insight-card">
+        <div class="insight-head">
+          <h4>Recent Campaign Performance</h4>
+          <a href="{% url 'email_builder_new' %}?popup_mode=1" class="view-all-btn">View All</a>
+        </div>
+        <div class="insight-table-head">
+          <span>Name</span>
+          <span>Recipients</span>
+          <span>Open rate</span>
+          <span>Click rate</span>
+          <span>Unsubscribed</span>
+        </div>
+        {% if recent_campaign_rows %}
+          <div class="insight-table-body">
+            {% for row in recent_campaign_rows %}
+              <div class="insight-row">
+                <span>{{ row.name }}</span>
+                <span>{{ row.recipients }}</span>
+                <span>{{ row.open_rate }}%</span>
+                <span>{{ row.click_rate }}%</span>
+                <span>{{ row.unsubscribed }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="insight-empty">
+            <div>
+              <i data-feather="megaphone"></i>
+              <div>No campaign found yet</div>
+            </div>
+          </div>
+        {% endif %}
+      </article>
+
+      <div class="insight-bottom-grid">
+        <article class="insight-card">
+          <div class="insight-head">
+            <h4>Recent Sequence Performance</h4>
+            <a href="{% url 'sequences' %}" class="view-all-btn">View All</a>
+          </div>
+          <div class="insight-table-head" style="grid-template-columns: 1fr 1fr;">
+            <span>Name</span>
+            <span>Contact activity</span>
+          </div>
+          {% if recent_sequence_rows %}
+            <div class="insight-table-body">
+              {% for row in recent_sequence_rows %}
+                <div class="insight-row two-col">
+                  <span>{{ row.name }}</span>
+                  <span class="muted">{{ row.activity }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="insight-empty">
+              <div>
+                <i data-feather="git-branch"></i>
+                <div>No sequence found yet</div>
+              </div>
+            </div>
+          {% endif %}
+        </article>
+
+        <article class="insight-card">
+          <div class="insight-head">
+            <h4>Email Activity</h4>
+            <span class="range-pill">Start date --- End date</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-title"><i data-feather="send"></i>Email Sent</div>
+              <div class="kpi-value">{{ email_activity.sent|default:0 }}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-title"><i data-feather="mail-open"></i>Open</div>
+              <div class="kpi-value">{{ email_activity.open|default:0 }}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-title"><i data-feather="mouse-pointer"></i>Clicks</div>
+              <div class="kpi-value">{{ email_activity.click|default:0 }}</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <div id="placeholder-view" class="view">
+    <section class="placeholder-view">
+      <h2 id="placeholder-title" class="placeholder-title">Coming Soon</h2>
+      <p id="placeholder-copy">This section is not configured yet. Click the Dashboard icon to return to the dashboard.</p>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block page_js %}
+const homeView = document.getElementById("home-view");
+const dashboardView = document.getElementById("dashboard-view");
+const placeholderView = document.getElementById("placeholder-view");
+const placeholderTitle = document.getElementById("placeholder-title");
+const placeholderCopy = document.getElementById("placeholder-copy");
+const onboardSteps = Array.from(document.querySelectorAll(".onboard-step"));
+const onboardPreviews = Array.from(document.querySelectorAll(".onboard-preview"));
+const onboardTitle = document.getElementById("onboard-title");
+const onboardCopy = document.getElementById("onboard-copy");
+const onboardCta = document.getElementById("onboard-cta");
+const onboardProgressFill = document.getElementById("onboard-progress-fill");
+const onboardProgressText = document.getElementById("onboard-progress-text");
+
+const onboardingData = [
+  {
+    title: "Add contacts to start sending emails",
+    copy: "Upload a file, paste contacts, or sync from another tool to start sending campaigns right away.",
+    cta: "Add contacts",
+  },
+  {
+    title: "Design an email your audience will love",
+    copy: "Use our drag-and-drop editor to build a beautiful email. Start from a template or create from scratch.",
+    cta: "Create email",
+  },
+  {
+    title: "Create your first email sequence",
+    copy: "Choose your contacts, pick your email, and build your first sequence in a few clicks.",
+    cta: "Create sequence",
+  },
+];
+
+let activeOnboardingStep = 0;
+
+function setOnboardingStep(stepIndex) {
+  const clampedStep = Math.max(0, Math.min(stepIndex, onboardingData.length - 1));
+  activeOnboardingStep = clampedStep;
+  const content = onboardingData[clampedStep];
+
+  onboardSteps.forEach((stepEl) => {
+    const stepNumber = Number(stepEl.dataset.step);
+    stepEl.classList.toggle("active", stepNumber === clampedStep);
+    stepEl.classList.toggle("completed", stepNumber <= clampedStep);
+  });
+
+  onboardPreviews.forEach((previewEl) => {
+    previewEl.classList.toggle("active", Number(previewEl.dataset.preview) === clampedStep);
+  });
+
+  if (onboardTitle) onboardTitle.textContent = content.title;
+  if (onboardCopy) onboardCopy.textContent = content.copy;
+  if (onboardCta) onboardCta.textContent = content.cta;
+  // update total count display
+  const onboardTotalEl = document.getElementById("onboard-total");
+  if (onboardTotalEl) onboardTotalEl.textContent = String(onboardingData.length);
+  if (onboardProgressText) onboardProgressText.textContent = String(clampedStep);
+  if (onboardProgressFill) {
+    onboardProgressFill.style.width = `${(clampedStep / onboardingData.length) * 100}%`;
+  }
+
+  if (window.feather && typeof window.feather.replace === "function") {
+    window.feather.replace({ width: 18, height: 18, strokeWidth: 1.9 });
+  }
+}
+
+function showView(viewName, label) {
+  const isHome = viewName === "home";
+  const isDashboard = viewName === "dashboard";
+
+  homeView.classList.toggle("active", isHome);
+  dashboardView.classList.toggle("active", isDashboard);
+  placeholderView.classList.toggle("active", !isHome && !isDashboard);
+
+  if (!isHome && !isDashboard) {
+    placeholderTitle.textContent = label;
+    placeholderCopy.textContent = `${label} page is coming soon. Click the Dashboard icon to return to the dashboard.`;
+  }
+
+  if (isDashboard) {
+    if (window.location.hash !== "#dashboard") {
+      window.location.hash = "dashboard";
+    }
+    setOnboardingStep(activeOnboardingStep);
+  }
+
+  if (isHome && window.location.hash === "#dashboard") {
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
+}
+
+window.handleHomeSidebarClick = (item, allSidebarItems) => {
+  allSidebarItems.forEach((entry) => entry.classList.remove("active"));
+  item.classList.add("active");
+  const requestedView = item.dataset.view;
+  showView(requestedView, item.dataset.label || "Section");
+};
+
+onboardSteps.forEach((stepEl) => {
+  stepEl.addEventListener("click", () => {
+    setOnboardingStep(Number(stepEl.dataset.step || 0));
+  });
+});
+
+setOnboardingStep(0);
+
+// CTA button click — redirect to the appropriate page for each step
+if (onboardCta) {
+  onboardCta.addEventListener("click", () => {
+    const step = activeOnboardingStep;
+    if (step === 0) {
+      window.location.href = "{% url 'contact' %}";
+    } else if (step === 1) {
+      window.location.href = "{% url 'marketing_email' %}";
+    } else if (step === 2) {
+      window.location.href = "{% url 'email_sequence' %}";
+    }
+  });
+}
+
+function syncViewFromHash() {
+  const viewFromHash = window.location.hash === "#dashboard" ? "dashboard" : "home";
+  const sidebarItems = document.querySelectorAll(".side-icon[data-view]");
+  sidebarItems.forEach((entry) => entry.classList.remove("active"));
+  const activeIcon = document.querySelector('.side-icon[data-view="dashboard"]');
+  if (activeIcon) activeIcon.classList.toggle("active", viewFromHash === "dashboard");
+  showView(viewFromHash, viewFromHash === "dashboard" ? "Dashboard" : "Home");
+}
+
+syncViewFromHash();
+window.addEventListener("hashchange", syncViewFromHash);
+{% endblock %}

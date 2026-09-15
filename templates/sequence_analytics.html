@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+
+{% block title %}Sequence Analytics{% endblock %}
+
+{% block page_css %}
+.seq-analytics-page {
+  height: 100%;
+  overflow: auto;
+  padding: 20px;
+  background:
+    radial-gradient(920px 320px at 10% -120px, rgba(180, 0, 141, 0.16) 0%, rgba(180, 0, 141, 0) 72%),
+    radial-gradient(780px 320px at 92% -120px, rgba(133, 0, 79, 0.12) 0%, rgba(133, 0, 79, 0) 70%),
+    linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+}
+
+.sa-shell {
+  display: grid;
+  gap: 16px;
+}
+
+.sa-head,
+.sa-panel {
+  border-radius: 16px;
+  border: 1px solid #e6dbe5;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+}
+
+.sa-head {
+  padding: 16px;
+}
+
+.sa-title {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  color: #2d1431;
+}
+
+.sa-sub {
+  margin: 6px 0 0;
+  color: #756275;
+  font-size: 14px;
+}
+
+.sa-kpis {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sa-kpi {
+  border-radius: 12px;
+  border: 1px solid #eadde8;
+  background: #fff;
+  padding: 12px 14px;
+}
+
+.sa-kpi .label {
+  font-size: 12px;
+  color: #7b6781;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sa-kpi .value {
+  margin-top: 6px;
+  color: #2c1730;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.sa-kpi .meta {
+  margin-top: 3px;
+  color: #816a80;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sa-grid-two {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.sa-panel {
+  padding: 14px;
+}
+
+.sa-panel h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: #2f1a33;
+}
+
+.status-list {
+  display: grid;
+  gap: 9px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #ecdfea;
+  border-radius: 10px;
+  padding: 10px 11px;
+  background: #fff;
+}
+
+.status-item .name {
+  color: #613e5c;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.status-item .count {
+  color: #2f1a33;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.queue-list {
+  display: grid;
+  gap: 8px;
+}
+
+.queue-chip {
+  border-radius: 10px;
+  border: 1px solid #e9deea;
+  background: #fff;
+  padding: 9px 11px;
+  font-size: 13px;
+  color: #5f435e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.queue-chip strong {
+  color: #2d1631;
+}
+
+.trend-wrap {
+  border-radius: 12px;
+  border: 1px solid #e8deea;
+  background: #fff;
+  padding: 12px 10px 10px;
+}
+
+.trend-grid {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  min-height: 165px;
+}
+
+.trend-day {
+  display: grid;
+  gap: 4px;
+  align-items: end;
+}
+
+.stack {
+  display: grid;
+  gap: 2px;
+  align-items: end;
+  min-height: 138px;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 3px;
+}
+
+.bar.sent { background: #85004f; }
+.bar.opened { background: #c0418c; }
+.bar.clicked { background: #7d66df; }
+.bar.replied { background: #1f9c71; }
+
+.trend-date {
+  font-size: 10px;
+  color: #766376;
+  text-align: center;
+}
+
+.trend-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #6f5770;
+  font-weight: 700;
+}
+
+.trend-legend span::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.trend-legend .sent::before { background: #85004f; }
+.trend-legend .opened::before { background: #c0418c; }
+.trend-legend .clicked::before { background: #7d66df; }
+.trend-legend .replied::before { background: #1f9c71; }
+
+.sa-table-wrap {
+  margin-top: 4px;
+  border-radius: 12px;
+  border: 1px solid #dee5f0;
+  overflow: auto;
+  background: #fff;
+}
+
+.sa-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+}
+
+.sa-table thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: #243042;
+  padding: 11px 12px;
+  background: linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+  border-bottom: 1px solid #dce2ee;
+}
+
+.sa-table tbody td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #1f2937;
+  border-bottom: 1px solid #edf1f7;
+  white-space: nowrap;
+}
+
+.sa-table tbody tr:nth-child(even) {
+  background: #fcfdff;
+}
+
+.seq-link {
+  color: #8a1b62;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.status-pill {
+  border-radius: 999px;
+  border: 1px solid #d7dce5;
+  background: #fff;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pill.running { border-color: #d9d3ff; color: #5d4fd9; background: #f3f0ff; }
+.status-pill.scheduled { border-color: #f2dfc7; color: #a56110; background: #fff7ef; }
+.status-pill.completed { border-color: #c9e5d5; color: #1e7a4f; background: #eefbf4; }
+.status-pill.draft { border-color: #d7dce5; color: #4a5a77; background: #fff; }
+.status-pill.paused { border-color: #f6d8b8; color: #a35a06; background: #fff6ed; }
+
+@media (max-width: 1220px) {
+  .sa-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sa-grid-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .sa-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="seq-analytics-page">
+  <section class="sa-shell">
+    <header class="sa-head">
+      <h1 class="sa-title">Sequence Analytics</h1>
+      <p class="sa-sub">Important analytics for sequence health, engagement, and conversion performance.</p>
+    </header>
+
+    <section class="sa-kpis" aria-label="Sequence analytics KPIs">
+      <article class="sa-kpi">
+        <div class="label">Total Sequences</div>
+        <div class="value">{{ metrics.total_sequences }}</div>
+        <div class="meta">Active: {{ metrics.active_sequences }}</div>
+      </article>
+      <article class="sa-kpi">
+        <div class="label">Recipients</div>
+        <div class="value">{{ metrics.total_recipients }}</div>
+        <div class="meta">Suppressed: {{ metrics.suppressed_recipients }}</div>
+      </article>
+      <article class="sa-kpi">
+        <div class="label">Total Sent</div>
+        <div class="value">{{ metrics.sent }}</div>
+        <div class="meta">Bounce rate: {{ metrics.bounce_rate }}%</div>
+      </article>
+      <article class="sa-kpi">
+        <div class="label">Engagement Funnel</div>
+        <div class="value">{{ metrics.open_rate }}%</div>
+        <div class="meta">Click: {{ metrics.click_rate }}% | Reply: {{ metrics.reply_rate }}% | Apply: {{ metrics.apply_rate }}%</div>
+      </article>
+    </section>
+
+    <section class="sa-grid-two">
+      <article class="sa-panel">
+        <h3>Status Breakdown</h3>
+        <div class="status-list">
+          <div class="status-item"><span class="name">Running</span><span class="count">{{ status_breakdown.running }}</span></div>
+          <div class="status-item"><span class="name">Scheduled</span><span class="count">{{ status_breakdown.scheduled }}</span></div>
+          <div class="status-item"><span class="name">Paused</span><span class="count">{{ status_breakdown.paused }}</span></div>
+          <div class="status-item"><span class="name">Draft</span><span class="count">{{ status_breakdown.draft }}</span></div>
+          <div class="status-item"><span class="name">Completed</span><span class="count">{{ status_breakdown.completed }}</span></div>
+        </div>
+      </article>
+
+      <article class="sa-panel">
+        <h3>Queue Health</h3>
+        <div class="queue-list">
+          <div class="queue-chip"><span>Pending + Processing</span><strong>{{ metrics.queue_pending }}</strong></div>
+          <div class="queue-chip"><span>Failed Jobs</span><strong>{{ metrics.queue_failed }}</strong></div>
+          <div class="queue-chip"><span>Suppressed Recipients</span><strong>{{ metrics.suppressed_recipients }}</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <article class="sa-panel">
+      <h3>14-Day Sequence Activity Trend</h3>
+      <div class="trend-wrap">
+        <div class="trend-grid">
+          {% for point in trend %}
+          <div class="trend-day">
+            <div class="stack">
+              <div class="bar sent" style="height:{% widthratio point.sent trend_peak 92 %}px;"></div>
+              <div class="bar opened" style="height:{% widthratio point.opened trend_peak 92 %}px;"></div>
+              <div class="bar clicked" style="height:{% widthratio point.clicked trend_peak 92 %}px;"></div>
+              <div class="bar replied" style="height:{% widthratio point.replied trend_peak 92 %}px;"></div>
+            </div>
+            <div class="trend-date">{{ point.date }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="trend-legend">
+          <span class="sent">Sent</span>
+          <span class="opened">Opened</span>
+          <span class="clicked">Clicked</span>
+          <span class="replied">Replied</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="sa-panel">
+      <h3>Sequence Performance (Top by Volume)</h3>
+      <div class="sa-table-wrap">
+        <table class="sa-table">
+          <thead>
+            <tr>
+              <th>Sequence</th>
+              <th>Status</th>
+              <th>Recipients</th>
+              <th>Steps</th>
+              <th>Sent</th>
+              <th>Open</th>
+              <th>Click</th>
+              <th>Reply</th>
+              <th>Apply</th>
+              <th>Bounce</th>
+              <th>Last Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td><a class="seq-link" href="{% url 'email_sequence' %}?campaign_id={{ row.id }}">{{ row.name }}</a></td>
+              <td><span class="status-pill {{ row.status_key }}">{{ row.status }}</span></td>
+              <td>{{ row.recipients }}</td>
+              <td>{{ row.steps }}</td>
+              <td>{{ row.sent }}</td>
+              <td>{{ row.open_rate }}%</td>
+              <td>{{ row.click_rate }}%</td>
+              <td>{{ row.reply_rate }}%</td>
+              <td>{{ row.apply_rate }}%</td>
+              <td>{{ row.bounce_rate }}%</td>
+              <td>{{ row.last_activity|date:"M d, Y h:i A" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="11" style="padding:34px 12px;color:#7a6679;font-weight:700;text-align:center;">
+                No sequence data yet. Launch a sequence to start tracking analytics.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+{% endblock %}

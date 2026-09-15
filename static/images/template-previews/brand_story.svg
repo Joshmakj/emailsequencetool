@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1700" rx="36" fill="#f3f4f6"/>
+  <rect width="1200" height="520" rx="36" fill="url(#hero)"/>
+  <rect y="520" width="1200" height="1180" fill="#f3f4f6"/>
+
+  <text x="56" y="165" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="42" letter-spacing="2">BRAND STORY</text>
+  <text x="56" y="315" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="86" font-weight="700">Why we built Falayn</text>
+
+  <text x="56" y="820" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="50">Falayn was born from one frustration: great</text>
+  <text x="56" y="925" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="50">teams losing momentum because</text>
+  <text x="56" y="1030" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="50">communication tools felt slow and</text>
+  <text x="56" y="1135" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="50">fragmented.</text>
+
+  <rect x="56" y="1195" width="4" height="158" fill="#f97316"/>
+  <text x="84" y="1260" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="52">"Every email should look premium and</text>
+  <text x="84" y="1348" fill="#9a3412" font-family="Arial, Helvetica, sans-serif" font-size="52">still be effortless to create."</text>
+
+  <rect x="56" y="1460" width="286" height="86" rx="43" fill="#ea580c"/>
+  <text x="96" y="1518" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="700">Read Full Story</text>
+
+  <rect x="706" y="810" width="438" height="355" rx="28" fill="#fb923c"/>
+</svg>

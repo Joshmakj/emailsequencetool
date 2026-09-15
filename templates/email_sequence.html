@@ -1,0 +1,3084 @@
+{% extends "base.html" %}
+
+{% block title %}Sequence Node Builder{% endblock %}
+
+{% block page_css %}
+.seq-node-page {
+  height: 100%;
+  overflow: hidden;
+  padding: 14px;
+  background: linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.seq-node-shell {
+  display: grid;
+  gap: 12px;
+  grid-template-rows: auto minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.seq-head,
+.seq-card {
+  border-radius: 14px;
+  border: 1px solid #e3d6e2;
+  background: linear-gradient(180deg, #ffffff 0%, #fffafd 100%);
+  box-shadow: 0 8px 20px rgba(133, 0, 79, 0.08);
+}
+
+.seq-head {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seq-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  color: #2f1230;
+}
+
+.seq-title-input {
+  width: min(640px, 100%);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #2f1230;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 2px 4px;
+  border-radius: 10px;
+}
+
+.seq-title-input::placeholder {
+  color: #b79ab6;
+  font-weight: 600;
+}
+
+.seq-title-input:focus {
+  outline: none;
+  border-color: #d8bfd1;
+  background: #fff8fc;
+}
+
+.seq-sub {
+  margin: 6px 0 0;
+  color: #7f6780;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seq-head-grid {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 8px;
+  justify-content: end;
+}
+
+.seq-input,
+.seq-select,
+.seq-textarea {
+  border: 1px solid #d6dce8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.seq-input,
+.seq-select {
+  height: 38px;
+  padding: 0 10px;
+}
+
+.seq-textarea {
+  min-height: 70px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.node-invalid .seq-input,
+.node-invalid .seq-textarea {
+  border-color: #f9c7ce;
+  background: #fff6f7;
+}
+.node-warning {
+  margin-top:6px;
+  font-size:12px;
+  color:#9f1239;
+  font-weight:700;
+}
+
+.seq-btn {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid #d6dce8;
+  background: #fff;
+  color: #3f2d46;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.seq-btn.primary {
+  border-color: #85004f;
+  background: linear-gradient(145deg, #9e005f 0%, #760044 100%);
+  color: #fff;
+}
+
+.seq-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.seq-card {
+  padding: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.seq-card.recipients-card,
+.seq-card.flow-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #2c1a34;
+}
+
+.contacts-list {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #efc5df;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffd9ee 0%, #ffc6e4 100%);
+}
+
+.contacts-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.contacts-empty {
+  display: none;
+  margin-top: 8px;
+  border: 1px dashed #d8e1ef;
+  border-radius: 10px;
+  background: #f8fbff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 12px;
+}
+
+.contacts-empty.show {
+  display: block;
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f2d5e6;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.contact-row:hover {
+  background: #ffd3ea;
+}
+
+#start-node-select {
+  border-color: #c21877;
+  background: linear-gradient(145deg, #d4007f 0%, #9f005e 100%);
+  color: #fff;
+}
+
+#start-node-select option {
+  color: #1f2937;
+  background: #fff;
+}
+
+.contact-row:last-child {
+  border-bottom: none;
+}
+
+.contact-row .contact-check {
+  margin: 0;
+}
+
+.contact-meta {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.contact-name {
+  font-weight: 800;
+  color: #243042;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-email {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 8px 8px 8px 0;
+}
+
+.node-table-wrap {
+  overflow: auto;
+  border: 1px solid #dbe1ec;
+  border-radius: 14px;
+  position: relative;
+  background: #fff;
+  flex: 1;
+  min-height: 200px;
+  min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.node-canvas-wrap {
+  overflow: auto;
+  border: 1px solid #dbe1ec;
+  border-radius: 10px;
+  position: relative;
+  background-color: #f6f9ff;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(71, 85, 105, 0.22) 1px, transparent 1.2px),
+    linear-gradient(180deg, #f8faff 0%, #f3f6fb 100%);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 0 0, 0 0;
+  margin-bottom: 6px;
+  min-height: 220px;
+  flex: 0 0 250px;
+}
+
+.node-canvas-scene {
+  position: relative;
+  min-width: 100%;
+  min-height: 220px;
+}
+
+.node-canvas-cards {
+  position: relative;
+  z-index: 6;
+}
+
+.node-card {
+  position: absolute;
+  border: 1px solid #d7e0ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 18px rgba(15, 23, 42, 0.07);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.node-card:hover {
+  border-color: #b9c8e4;
+  transform: translateY(-1px);
+}
+
+.node-card-selected {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2), 0 10px 18px rgba(15, 23, 42, 0.08);
+}
+
+.node-card-active {
+  border-color: #86a3de;
+}
+
+.node-card-connecting-source {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2), 0 12px 20px rgba(79, 70, 229, 0.2);
+}
+
+.node-card-connect-target {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2), 0 10px 18px rgba(15, 23, 42, 0.08);
+}
+
+.node-card-muted {
+  opacity: 0.35;
+}
+
+.node-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.node-card-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-card-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.node-card-type.email {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.node-card-type.delay {
+  border: 1px solid #fde68a;
+  background: #fefce8;
+  color: #92400e;
+}
+
+.node-card-type.condition {
+  border: 1px solid #c4b5fd;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.node-card-controls {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.node-card-handle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border-radius: 999px;
+}
+
+.node-card-handle-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.node-card-handle {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid #d0d8e6;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  line-height: 0;
+  padding: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.node-card-handle:hover {
+  transform: scale(1.12);
+}
+
+.node-card-handle.next {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.node-card-handle.true {
+  border-color: #bbebcb;
+  background: #eaf9f0;
+  color: #166534;
+}
+
+.node-card-handle.false {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.node-card-handle.active {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  border-color: #818cf8;
+}
+
+.node-card-clear-btn {
+  margin-left: auto;
+  border: 1px solid #f7c4cc;
+  background: #fff5f7;
+  color: #b42346;
+  border-radius: 999px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.node-card-edges {
+  max-width: 100%;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-card-warn-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px #fffbeb;
+  margin-left: 6px;
+}
+
+.node-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.node-edges path {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.85;
+  transition: stroke-width 0.14s ease, opacity 0.14s ease, filter 0.14s ease;
+}
+
+.node-edges path.edge-preview {
+  stroke-dasharray: 7 5;
+  opacity: 0.9;
+}
+
+.node-table {
+  position: relative;
+  z-index: 2;
+}
+
+.node-table {
+  width: 100%;
+  min-width: 980px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.node-table th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 46px;
+  text-align: left;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: linear-gradient(180deg, #c21877 0%, #9f005e 100%);
+  border-bottom: 1px solid #8d0354;
+  border-right: 1px solid #b40a69;
+  white-space: nowrap;
+}
+
+.node-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #edf1f7;
+  vertical-align: top;
+  overflow: hidden;
+  border-right: 1px solid #f0f3f8;
+  color: #1f2937;
+}
+
+.node-row-selected td {
+  background: #fff0f8;
+}
+
+.node-row-active td {
+  background: #fff7fc;
+}
+
+.node-table tbody tr:nth-child(even) td {
+  background: #fcfdff;
+}
+
+.node-table tbody tr:hover td {
+  background: linear-gradient(90deg, #fff7fc 0%, #ffffff 72%);
+}
+
+.node-table th:last-child,
+.node-table td:last-child {
+  border-right: none;
+}
+
+.node-table td .seq-input,
+.node-table td .seq-select,
+.node-table td .seq-textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.node-table td .seq-textarea {
+  min-height: 66px;
+}
+
+.node-table td:nth-child(7),
+.node-table td:nth-child(8),
+.node-table td:nth-child(9),
+.node-table td:nth-child(10) {
+  font-size: 12px;
+}
+
+.node-mini {
+  width: 140px;
+}
+
+.email-config-box {
+  display: grid;
+  gap: 8px;
+}
+
+.template-link-btn {
+  justify-self: start;
+  border-color: #c21877;
+  background: linear-gradient(145deg, #d4007f 0%, #9f005e 100%);
+  color: #fff;
+}
+
+.template-link-btn:hover {
+  filter: brightness(0.96);
+}
+
+.email-template-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.email-template-meta strong {
+  color: #334155;
+}
+
+.connect-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.connect-chip {
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #ebc1dc;
+  background: #fff6fb;
+  color: #85004f;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.connect-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.08);
+}
+
+.connect-chip[data-edge-type="next"] {
+  border-color: #e7b9d7;
+  color: #85004f;
+  background: #fff1f8;
+}
+
+.connect-chip[data-edge-type="true"] {
+  border-color: #bbebcb;
+  color: #166534;
+  background: #eaf9f0;
+}
+
+.connect-chip[data-edge-type="false"] {
+  border-color: #fecdd3;
+  color: #9f1239;
+  background: #fff1f2;
+}
+
+.connect-chip.active {
+  box-shadow: 0 0 0 2px rgba(133, 0, 79, 0.16);
+  border-color: #c21877;
+}
+
+.node-table-wrap .seq-btn {
+  border-color: #ebc1dc;
+  background: #fff6fb;
+  color: #85004f;
+}
+
+.node-table-wrap .seq-btn:hover {
+  border-color: #d46ba8;
+  background: #ffeef8;
+}
+
+.node-table-wrap .seq-btn.warning {
+  border-color: #e7b9d7;
+  background: #fff1f8;
+  color: #a1085e;
+}
+
+.branch-readonly {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-table-wrap .delete-node-btn {
+  border-color: #c21877;
+  background: linear-gradient(145deg, #d4007f 0%, #9f005e 100%);
+  color: #fff;
+}
+
+.node-table-wrap .delete-node-btn:hover {
+  filter: brightness(0.96);
+}
+
+#add-email-node-btn,
+#add-delay-node-btn,
+#select-all-contacts-btn,
+#clear-all-contacts-btn {
+  border-color: #c21877;
+  background: linear-gradient(145deg, #d4007f 0%, #9f005e 100%);
+  color: #fff;
+}
+
+#add-email-node-btn:hover,
+#add-delay-node-btn:hover,
+#select-all-contacts-btn:hover,
+#clear-all-contacts-btn:hover {
+  filter: brightness(0.96);
+}
+
+/* allow using a `normal` class to render these add-node buttons as standard buttons */
+#add-email-node-btn.normal,
+#add-delay-node-btn.normal {
+  border-color: #d6dce8;
+  background: #fff;
+  color: #3f2d46;
+}
+#add-email-node-btn.normal:hover,
+#add-delay-node-btn.normal:hover {
+  filter: none;
+  background: #f7f8fc;
+}
+
+.connect-status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.edge-preview {
+  display: grid;
+  gap: 4px;
+}
+
+.edge-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475467;
+}
+
+.edge-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 20px;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.edge-type.next {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.edge-type.true {
+  border: 1px solid #bbebcb;
+  background: #eaf9f0;
+  color: #166534;
+}
+
+.edge-type.false {
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.edge-target {
+  color: #667085;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edge-empty {
+  font-size: 11px;
+  color: #98a2b3;
+  font-weight: 600;
+}
+
+.seq-btn.warning {
+  border-color: #f7c4cc;
+  background: #fff5f7;
+  color: #b42346;
+}
+
+.status-msg {
+  margin-top: 8px;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  display: none;
+}
+
+.status-msg.ok {
+  display: block;
+  border: 1px solid #b8e7ca;
+  background: #eafaf1;
+  color: #1f6a43;
+}
+
+.status-msg.err {
+  display: block;
+  border: 1px solid #f9c7ce;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.preview-output {
+  margin-top: 8px;
+  border-radius: 9px;
+  border: 1px solid #dbe1ec;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 10px;
+  white-space: pre-wrap;
+  display: none;
+}
+
+.preview-output.show {
+  display: block;
+}
+
+.launch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.launch-modal.show {
+  display: flex;
+}
+
+.launch-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.launch-modal-card {
+  position: relative;
+  width: min(520px, 100%);
+  border: 1px solid #e3d6e2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24);
+  padding: 18px;
+}
+
+.launch-modal-title {
+  margin: 0 0 8px;
+  color: #2f1230;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.launch-modal-status {
+  margin: 0 0 12px;
+  color: #475467;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.launch-modal-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+  border: 1px solid #dbe1ec;
+}
+
+.launch-modal-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #d4007f 0%, #8b0053 100%);
+  transition: width 260ms ease;
+}
+
+.launch-modal-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #667085;
+}
+
+.launch-modal-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.warn-list {
+  display: grid;
+  gap: 4px;
+}
+
+.warn-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #fbd6a1;
+  background: #fff7e8;
+  color: #92400e;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 8px;
+  height: 22px;
+}
+
+.warn-ok {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #cce8d8;
+  background: #edf9f2;
+  color: #166534;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 8px;
+  height: 22px;
+}
+
+@media (max-width: 1080px) {
+  .seq-head {
+    display: block;
+  }
+
+  .seq-node-page {
+    overflow: auto;
+  }
+
+  .seq-node-shell {
+    grid-template-rows: auto;
+    min-height: auto;
+  }
+
+  .seq-card.recipients-card,
+  .seq-card.flow-card {
+    display: block;
+  }
+
+  .contacts-list {
+    max-height: 520px;
+  }
+
+  .node-canvas-wrap {
+    flex: none;
+  }
+
+  .node-table-wrap {
+    flex: none;
+    min-height: auto;
+  }
+
+  .seq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .seq-head-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contacts-filters {
+    grid-template-columns: 1fr;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="seq-node-page">
+  <section class="seq-node-shell">
+    <header class="seq-head">
+      <h1 class="seq-title">
+        <input
+          id="sender-name"
+          class="seq-title-input"
+          type="text"
+          value="{{ sequence_title|default:'' }}"
+          placeholder="New Sequence"
+        >
+      </h1>
+      <div class="seq-head-grid">
+        <button id="save-graph-btn" class="seq-btn" type="button">Save Draft</button>
+        <button id="launch-graph-btn" class="seq-btn primary" type="button">Launch Sequence</button>
+      </div>
+      <div id="seq-status-msg" class="status-msg"></div>
+      <div id="seq-preview-output" class="preview-output"></div>
+    </header>
+
+    <section class="seq-layout">
+      <article class="seq-card recipients-card">
+        <h2 class="section-title">Recipients</h2>
+        <div style="margin-bottom:8px;">
+          <button id="select-all-contacts-btn" class="seq-btn" type="button">Select All</button>
+          <button id="clear-all-contacts-btn" class="seq-btn" type="button">Clear</button>
+          <button id="save-contacts-btn" class="seq-btn" type="button">Save</button>
+        </div>
+        <div class="contacts-filters">
+          <input id="contacts-search-input" class="seq-input" type="text" placeholder="Search name or email">
+          <select id="contacts-type-filter" class="seq-select">
+            <option value="all">All</option>
+            <option value="jobseeker">Jobseeker</option>
+            <option value="recruiter">Recruiter</option>
+          </select>
+        </div>
+        <div class="contacts-list" id="contacts-list">
+          {% for contact in contacts %}
+          <label
+            class="contact-row"
+            data-contact-type="{{ contact.contact_type|default:'jobseeker'|lower }}"
+            data-contact-search="{{ contact.first_name|default:'' }} {{ contact.last_name|default:'' }} {{ contact.email|default:''|lower }}"
+          >
+            <input class="contact-check" type="checkbox" value="{{ contact.id }}">
+            <span class="contact-meta">
+              <span class="contact-name">{{ contact.first_name }} {{ contact.last_name|default:'' }}</span>
+              <span class="contact-email">{{ contact.email }}</span>
+            </span>
+          </label>
+          {% empty %}
+          <div class="contact-row contact-empty-row">No contacts found.</div>
+          {% endfor %}
+        </div>
+        <div id="contacts-filter-empty" class="contacts-empty">No matching contacts.</div>
+      </article>
+
+      <article class="seq-card flow-card">
+        <div class="node-tools">
+          <button id="add-email-node-btn" class="seq-btn normal" type="button">+ Email Node</button>
+          <button id="add-delay-node-btn" class="seq-btn normal" type="button">+ Delay Node</button>
+          <button id="add-end-node-btn" class="seq-btn primary" type="button">+ End Node</button>
+          <label>
+            <span style="font-size:12px;font-weight:700;color:#475467;">Start Node</span>
+            <select id="start-node-select" class="seq-select"></select>
+          </label>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#55647d;margin:0 0 6px;">Canvas</div>
+        <div id="node-canvas-wrap" class="node-canvas-wrap">
+          <div id="node-canvas-scene" class="node-canvas-scene">
+            <svg id="node-canvas-edges-svg" class="node-edges" aria-hidden="true"></svg>
+            <div id="node-canvas-cards" class="node-canvas-cards"></div>
+          </div>
+        </div>
+        <div class="node-table-wrap">
+          <table class="node-table">
+            <colgroup>
+              <col style="width: 17%;">
+              <col style="width: 9%;">
+              <col style="width: 18%;">
+              <col style="width: 10%;">
+              <col style="width: 5%;">
+              <col style="width: 5%;">
+              <col style="width: 9%;">
+              <col style="width: 10%;">
+              <col style="width: 9%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Config</th>
+                <th>Next</th>
+                <th>True</th>
+                <th>False</th>
+                <th>Edges</th>
+                <th>Canvas</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="nodes-tbody"></tbody>
+          </table>
+          <svg id="node-edges-svg" class="node-edges" aria-hidden="true"></svg>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>
+<div id="launch-modal" class="launch-modal" aria-hidden="true">
+  <div class="launch-modal-backdrop"></div>
+  <div class="launch-modal-card" role="dialog" aria-modal="true" aria-labelledby="launch-modal-title">
+    <h3 id="launch-modal-title" class="launch-modal-title">Launching Sequence</h3>
+    <p id="launch-modal-status" class="launch-modal-status">Preparing…</p>
+    <div class="launch-modal-progress-track">
+      <div id="launch-modal-progress-fill" class="launch-modal-progress-fill"></div>
+    </div>
+    <div id="launch-modal-progress-meta" class="launch-modal-meta">0%</div>
+    <div class="launch-modal-actions">
+      <button id="launch-modal-close-btn" type="button" class="seq-btn" disabled>Please wait…</button>
+    </div>
+  </div>
+</div>
+{{ campaign_prefill|json_script:"sequence-prefill-data" }}
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const marketingEmailUrl = "{% url 'marketing_email' %}";
+  const sequencesListUrl = "{% url 'sequences' %}";
+  const saveGraphUrl = "{% url 'save_sequence_graph' %}";
+  const launchGraphUrl = "{% url 'launch_sequence_graph' %}";
+  const saveBtn = document.getElementById("save-graph-btn");
+  const saveContactsBtn = document.getElementById("save-contacts-btn");
+  const previewFlowBtn = document.getElementById("preview-flow-btn");
+  const launchBtn = document.getElementById("launch-graph-btn");
+  const senderNameInput = document.getElementById("sender-name");
+  const senderEmailInput = document.getElementById("sender-email");
+  const statusMsg = document.getElementById("seq-status-msg");
+  const contactsList = document.getElementById("contacts-list");
+  const contactsSearchInput = document.getElementById("contacts-search-input");
+  const contactsTypeFilter = document.getElementById("contacts-type-filter");
+  const contactsFilterEmpty = document.getElementById("contacts-filter-empty");
+  const selectAllContactsBtn = document.getElementById("select-all-contacts-btn");
+  const clearAllContactsBtn = document.getElementById("clear-all-contacts-btn");
+  const startNodeSelect = document.getElementById("start-node-select");
+  const tbody = document.getElementById("nodes-tbody");
+  const connectModeStatus = document.getElementById("connect-mode-status");
+  const flowHealthStatus = document.getElementById("flow-health-status");
+  const previewOutput = document.getElementById("seq-preview-output");
+  const nodeEdgesSvg = document.getElementById("node-edges-svg");
+  const nodeTableWrap = document.querySelector(".node-table-wrap");
+  const nodeCanvasWrap = document.getElementById("node-canvas-wrap");
+  const nodeCanvasScene = document.getElementById("node-canvas-scene");
+  const nodeCanvasCards = document.getElementById("node-canvas-cards");
+  const nodeCanvasEdgesSvg = document.getElementById("node-canvas-edges-svg");
+  const launchModal = document.getElementById("launch-modal");
+  const launchModalStatus = document.getElementById("launch-modal-status");
+  const launchModalProgressFill = document.getElementById("launch-modal-progress-fill");
+  const launchModalProgressMeta = document.getElementById("launch-modal-progress-meta");
+  const launchModalCloseBtn = document.getElementById("launch-modal-close-btn");
+  const sequenceEmailSavedKey = "falayn_sequence_email_saved_simple_v2";
+  const returnFromBuilderKey = "falayn_sequence_return_from_builder_simple_v2";
+  const sequenceBuilderDraftKey = "falayn_sequence_builder_draft_simple_v1";
+  const sequenceNodeDraftSeedKey = "falayn_sequence_node_draft_seed_v1";
+  const sequenceRecipientsSeedKey = "falayn_sequence_recipients_seed_v1";
+  const sequenceRecipientsSelectedKey = "falayn_sequence_recipients_selected_v1";
+  const sequenceAutosaveBaseKey = "falayn_sequence_graph_autosave_v1";
+  const returnedFromBuilder = sessionStorage.getItem(returnFromBuilderKey) === "1";
+
+  const prefillNode = document.getElementById("sequence-prefill-data");
+  let prefill = null;
+  try {
+    prefill = prefillNode ? JSON.parse(prefillNode.textContent || "null") : null;
+  } catch (_error) {
+    prefill = null;
+  }
+
+  let campaignId = prefill && prefill.id ? Number(prefill.id) : null;
+  let connectMode = { from: "", type: "" };
+  let selectedNodeId = "";
+  let highlightedNodeIds = new Set();
+  let highlightedEdgeKeys = new Set();
+  let hoveredConnectTargetId = "";
+  let previewPointer = null;
+  let dragState = null;
+  let lastDraggedNodeId = "";
+  let lastDragAt = 0;
+  let launchInProgress = false;
+  let autosaveTimer = null;
+  let autosaveLastSignature = "";
+  let autosaveServerLastAt = 0;
+  let autosaveInFlight = false;
+  const STRICT_AUTO_TREE_LAYOUT = true;
+
+  const uuid = () => {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = Math.random() * 16 | 0;
+      const v = c === "x" ? r : ((r & 0x3) | 0x8);
+      return v.toString(16);
+    });
+  };
+
+  const baseNode = (type) => ({
+    id: uuid(),
+    name: "",
+    type,
+    subject: "",
+    body_html: "",
+    delay_value: 1,
+    delay_unit: "days",
+    condition_type: "always",
+    next: "",
+    true: "",
+    false: "",
+    pos_x: null,
+    pos_y: null,
+  });
+
+  const normalizeNode = (rawInput) => {
+    const raw = (rawInput && typeof rawInput === "object") ? rawInput : {};
+    return {
+      id: String(raw.id || uuid()),
+      name: String(raw.name || ""),
+      type: String(raw.type || "email"),
+      subject: String(raw.subject || ""),
+      body_html: String(raw.body_html || ""),
+      delay_value: Number(raw.delay_value || raw.delay_days || 1) || 1,
+      delay_unit: String(raw.delay_unit || "days"),
+      condition_type: String(raw.condition_type || "always"),
+      next: String(raw.next || ""),
+      true: String(raw.true || ""),
+      false: String(raw.false || ""),
+      pos_x: Number.isFinite(Number(raw.pos_x)) ? Number(raw.pos_x) : null,
+      pos_y: Number.isFinite(Number(raw.pos_y)) ? Number(raw.pos_y) : null,
+    };
+  };
+
+  let nodes = (prefill && Array.isArray(prefill.nodes) && prefill.nodes.length)
+    ? prefill.nodes.map(normalizeNode)
+    : [baseNode("email")];
+  let startNodeId = String((prefill && prefill.start_node) || (nodes[0] && nodes[0].id) || "");
+  let connections = [];
+
+  const findNode = (id) => nodes.find((item) => item.id === String(id));
+  const nodeExists = (id) => Boolean(findNode(id));
+
+  const maybeRestoreNodeDraftFromBuilder = () => {
+    try {
+      if (!returnedFromBuilder) return;
+      sessionStorage.removeItem(returnFromBuilderKey);
+      let raw = sessionStorage.getItem(sequenceNodeDraftSeedKey);
+      if (!raw) {
+        raw = localStorage.getItem(sequenceEmailSavedKey);
+      }
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.status !== "saved") return;
+      const targetNodeId = String(saved.step || "");
+      const node = findNode(targetNodeId);
+      if (!node || node.type !== "email") return;
+      node.subject = String(saved.subject || "");
+      node.body_html = String(saved.body_html || "");
+    } catch (_error) {
+      // Ignore local/session storage parsing issues.
+    } finally {
+      try {
+        sessionStorage.removeItem(sequenceNodeDraftSeedKey);
+      } catch (_error) {}
+    }
+  };
+
+  const snapshotBuilderDraftState = () => {
+    try {
+      sanitizeConnections();
+      applyConnectionsToNodes();
+      const payload = {
+        at: new Date().toISOString(),
+        start_node: startNodeId || "",
+        selected_ids: getSelectedContactIds().map((id) => String(id)),
+        nodes: nodes.map((node) => ({
+          id: String(node.id || ""),
+          name: String(node.name || ""),
+          type: String(node.type || "email"),
+          subject: String(node.subject || ""),
+          body_html: String(node.body_html || ""),
+          delay_value: Number(node.delay_value || 1) || 1,
+          delay_unit: String(node.delay_unit || "days"),
+          condition_type: String(node.condition_type || "always"),
+          next: String(node.next || ""),
+          true: String(node.true || ""),
+          false: String(node.false || ""),
+          pos_x: Number.isFinite(Number(node.pos_x)) ? Number(node.pos_x) : null,
+          pos_y: Number.isFinite(Number(node.pos_y)) ? Number(node.pos_y) : null,
+        })),
+      };
+      sessionStorage.setItem(sequenceBuilderDraftKey, JSON.stringify(payload));
+    } catch (_error) {
+      // Ignore session storage failures.
+    }
+  };
+
+  const maybeRestoreBuilderDraftState = () => {
+    try {
+      if (!returnedFromBuilder) return;
+      const raw = sessionStorage.getItem(sequenceBuilderDraftKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.nodes) || !parsed.nodes.length) return;
+      nodes = parsed.nodes.map(normalizeNode);
+      startNodeId = String(parsed.start_node || (nodes[0] && nodes[0].id) || "");
+      applySelectedContactIds(parsed.selected_ids || []);
+    } catch (_error) {
+      // Ignore session storage parsing issues.
+    } finally {
+      try {
+        sessionStorage.removeItem(sequenceBuilderDraftKey);
+      } catch (_error) {}
+    }
+  };
+
+  const edgeTypeLabel = (type) => {
+    if (type === "true") return "YES";
+    if (type === "false") return "NO";
+    return "NEXT";
+  };
+
+  const setConnectMode = (from = "", type = "") => {
+    connectMode = { from: String(from || ""), type: String(type || "") };
+    hoveredConnectTargetId = "";
+    previewPointer = null;
+    if (!connectModeStatus) return;
+    if (!connectMode.from || !connectMode.type) {
+      connectModeStatus.textContent = "Click a handle dot to connect.";
+      return;
+    }
+    connectModeStatus.textContent = `Connecting from ${nodeLabelById(connectMode.from)} (${edgeTypeLabel(connectMode.type)}). Click target node.`;
+  };
+
+  const clearConnectMode = () => setConnectMode("", "");
+
+  const sanitizeConnections = () => {
+    const unique = new Map();
+    connections.forEach((edge) => {
+      const from = String(edge.from || "");
+      const to = String(edge.to || "");
+      const type = String(edge.type || "next");
+      if (!from || !to || !nodeExists(from) || !nodeExists(to)) return;
+      if (!(type === "next" || type === "true" || type === "false")) return;
+      const fromNode = findNode(from);
+      if (!fromNode) return;
+      if (fromNode.type === "condition" && type === "next") return;
+      if (fromNode.type !== "condition" && (type === "true" || type === "false")) return;
+      if (fromNode.type === "end") return;
+      unique.set(`${from}::${type}`, { from, to, type });
+    });
+    connections = Array.from(unique.values());
+  };
+
+  const applyConnectionsToNodes = () => {
+    nodes.forEach((node) => {
+      node.next = "";
+      node.true = "";
+      node.false = "";
+    });
+    connections.forEach((edge) => {
+      const node = findNode(edge.from);
+      if (!node) return;
+      if (edge.type === "next") node.next = edge.to;
+      if (edge.type === "true") node.true = edge.to;
+      if (edge.type === "false") node.false = edge.to;
+    });
+  };
+
+  const rebuildConnectionsFromNodes = () => {
+    const nextConnections = [];
+    nodes.forEach((node) => {
+      if (node.type === "condition") {
+        if (node.true && nodeExists(node.true)) {
+          nextConnections.push({ from: node.id, to: node.true, type: "true" });
+        }
+        if (node.false && nodeExists(node.false)) {
+          nextConnections.push({ from: node.id, to: node.false, type: "false" });
+        }
+      } else if (node.next && nodeExists(node.next)) {
+        nextConnections.push({ from: node.id, to: node.next, type: "next" });
+      }
+    });
+    connections = nextConnections;
+    sanitizeConnections();
+    applyConnectionsToNodes();
+  };
+
+  const removeNodeEdges = (nodeId, direction = "both") => {
+    const target = String(nodeId || "");
+    if (direction === "outgoing") {
+      connections = connections.filter((edge) => edge.from !== target);
+      return;
+    }
+    connections = connections.filter((edge) => edge.from !== target && edge.to !== target);
+  };
+
+  const upsertEdge = (from, type, to) => {
+    const fromId = String(from || "");
+    const edgeType = String(type || "next");
+    const toId = String(to || "");
+    if (fromId && toId && fromId === toId) {
+      return;
+    }
+    connections = connections.filter((edge) => !(edge.from === fromId && edge.type === edgeType));
+    if (toId) {
+      connections.push({ from: fromId, type: edgeType, to: toId });
+    }
+    sanitizeConnections();
+    applyConnectionsToNodes();
+  };
+
+  const edgeKey = (edge) => `${String(edge.from || "")}::${String(edge.type || "")}::${String(edge.to || "")}`;
+
+  const computeReachableFrom = (startId) => {
+    const start = String(startId || "");
+    const reachedNodes = new Set();
+    const reachedEdges = new Set();
+    if (!start || !nodeExists(start)) return { nodes: reachedNodes, edges: reachedEdges };
+
+    const stack = [start];
+    while (stack.length) {
+      const currentId = stack.pop();
+      if (!currentId || reachedNodes.has(currentId)) continue;
+      reachedNodes.add(currentId);
+      outgoingEdges(currentId).forEach((edge) => {
+        reachedEdges.add(edgeKey(edge));
+        if (edge.to && !reachedNodes.has(edge.to)) {
+          stack.push(edge.to);
+        }
+      });
+    }
+    return { nodes: reachedNodes, edges: reachedEdges };
+  };
+
+  const setHighlightedFromNode = (nodeId) => {
+    selectedNodeId = String(nodeId || "");
+    const reached = computeReachableFrom(selectedNodeId);
+    highlightedNodeIds = reached.nodes;
+    highlightedEdgeKeys = reached.edges;
+  };
+
+  const outgoingEdges = (nodeId) => connections.filter((edge) => edge.from === String(nodeId || ""));
+
+  const nodeLabelById = (nodeId) => {
+    const target = findNode(nodeId);
+    if (!target) return "End";
+    const idx = nodes.findIndex((node) => node.id === target.id);
+    const base = target.name && target.name.trim() ? target.name.trim() : `Node ${idx + 1}`;
+    return `${base} (${target.type})`;
+  };
+
+  const nodeWarnings = (node) => {
+    const warnings = [];
+    const edges = outgoingEdges(node.id);
+    const hasNext = edges.some((edge) => edge.type === "next");
+    const hasTrue = edges.some((edge) => edge.type === "true");
+    const hasFalse = edges.some((edge) => edge.type === "false");
+    if (node.type === "condition") {
+      if (!hasTrue) warnings.push("Missing YES edge");
+      if (!hasFalse) warnings.push("Missing NO edge");
+    } else if (node.type === "end") {
+      // End node is terminal by design.
+    } else if (!hasNext) {
+      warnings.push("No NEXT edge");
+    }
+    // email content validation
+    if (node.type === "email") {
+      const subj = String(node.subject || "").trim();
+      const body = String(node.body_html || "").trim();
+      if (!subj) warnings.push("Missing subject");
+      if (!body) warnings.push("Missing email body");
+    }
+    return warnings;
+  };
+
+  const escapeHtml = (value) => String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+  const warningsHtml = (node) => {
+    const warns = nodeWarnings(node);
+    if (!warns.length) return '<span class="warn-ok">OK</span>';
+    return `<div class="warn-list">${warns.map((warn) => `<span class="warn-chip">${warn}</span>`).join("")}</div>`;
+  };
+
+  const setPreviewOutput = (text = "", isError = false) => {
+    if (!previewOutput) return;
+    if (!text) {
+      previewOutput.classList.remove("show");
+      previewOutput.textContent = "";
+      return;
+    }
+    previewOutput.classList.add("show");
+    previewOutput.textContent = text;
+    previewOutput.style.borderColor = isError ? "#f9c7ce" : "#dbe1ec";
+    previewOutput.style.background = isError ? "#fff1f2" : "#f8fafc";
+    previewOutput.style.color = isError ? "#9f1239" : "#334155";
+  };
+
+  const buildFlowPreview = () => {
+    if (!startNodeId || !nodeExists(startNodeId)) {
+      return { ok: false, text: "Start node is missing or invalid." };
+    }
+    const queue = [startNodeId];
+    const seen = new Set();
+    const order = [];
+    let guard = 0;
+    while (queue.length && guard < 500) {
+      guard += 1;
+      const currentId = queue.shift();
+      if (!currentId) continue;
+      const node = findNode(currentId);
+      if (!node) continue;
+      const revisited = seen.has(currentId);
+      order.push(`${order.length + 1}. ${nodeLabelById(currentId)}${revisited ? " [loop]" : ""}`);
+      if (revisited) continue;
+      seen.add(currentId);
+      const nextEdges = outgoingEdges(currentId).slice().sort((a, b) => {
+        const rank = { next: 0, true: 1, false: 2 };
+        return (rank[a.type] ?? 9) - (rank[b.type] ?? 9);
+      });
+      nextEdges.forEach((edge) => {
+        if (edge.to) queue.push(edge.to);
+      });
+    }
+    if (!order.length) return { ok: false, text: "No reachable nodes from start node." };
+    return { ok: true, text: order.join("\n") };
+  };
+
+  const globalWarnings = () => {
+    const warns = [];
+    if (!startNodeId || !nodeExists(startNodeId)) {
+      warns.push("Start node missing");
+    }
+    nodes.forEach((node) => {
+      warns.push(...nodeWarnings(node).map((w) => `${nodeLabelById(node.id)}: ${w}`));
+    });
+    return warns;
+  };
+
+  const refreshFlowHealth = () => {
+    if (!flowHealthStatus) return;
+    const warns = globalWarnings();
+    if (!warns.length) {
+      flowHealthStatus.textContent = "Flow health: OK";
+      flowHealthStatus.style.color = "#15803d";
+      return;
+    }
+    flowHealthStatus.textContent = `Flow health: ${warns.length} warning${warns.length === 1 ? "" : "s"}`;
+    flowHealthStatus.style.color = "#b45309";
+  };
+
+  const edgesPreviewHtml = (nodeId) => {
+    const edges = outgoingEdges(nodeId);
+    if (!edges.length) return '<span class="edge-empty">No outgoing edges</span>';
+    return `<div class="edge-preview">${edges.map((edge) => `
+      <span class="edge-line">
+        <span class="edge-type ${edge.type}">${edge.type.toUpperCase()}</span>
+        <span class="edge-target">${nodeLabelById(edge.to)}</span>
+      </span>
+    `).join("")}</div>`;
+  };
+
+  const nodeTypeLabel = (type) => {
+    if (type === "delay") return "Delay";
+    if (type === "condition") return "Condition";
+    if (type === "end") return "End";
+    return "Email";
+  };
+
+  const nodeEdgeSummary = (nodeId) => {
+    const edges = outgoingEdges(nodeId);
+    if (!edges.length) return "No outgoing edges";
+    return edges.map((edge) => `${edge.type.toUpperCase()} -> ${nodeLabelById(edge.to)}`).join(" | ");
+  };
+
+  const toGrid = (value) => Math.round(Number(value || 0) / 12) * 12;
+
+  const orderedChildrenForLayout = (node) => {
+    if (!node) return [];
+    const children = [];
+    if (node.type === "condition") {
+      if (node.true && nodeExists(node.true)) children.push(node.true);
+      if (node.false && nodeExists(node.false)) children.push(node.false);
+    } else if (node.next && nodeExists(node.next)) {
+      children.push(node.next);
+    }
+    return children.filter((childId, idx, list) => childId !== node.id && list.indexOf(childId) === idx);
+  };
+
+  const applyAutoTreeLayout = () => {
+    const treeChildren = new Map();
+    const levels = new Map();
+    const visited = new Set();
+    const candidateRoots = [];
+    const layoutRoots = [];
+
+    if (startNodeId && nodeExists(startNodeId)) {
+      candidateRoots.push(startNodeId);
+    }
+    nodes.forEach((node) => {
+      if (!candidateRoots.includes(node.id)) {
+        candidateRoots.push(node.id);
+      }
+    });
+
+    const walkTree = (nodeId, level) => {
+      if (!nodeExists(nodeId) || visited.has(nodeId)) return;
+      visited.add(nodeId);
+      levels.set(nodeId, level);
+      const node = findNode(nodeId);
+      const nextChildren = orderedChildrenForLayout(node).filter((childId) => !visited.has(childId));
+      treeChildren.set(nodeId, nextChildren);
+      nextChildren.forEach((childId) => walkTree(childId, level + 1));
+    };
+
+    candidateRoots.forEach((rootId) => {
+      if (visited.has(rootId)) return;
+      layoutRoots.push(rootId);
+      walkTree(rootId, 0);
+    });
+
+    const widthByNode = new Map();
+    const subtreeWidth = (nodeId) => {
+      if (widthByNode.has(nodeId)) return widthByNode.get(nodeId);
+      const children = treeChildren.get(nodeId) || [];
+      if (!children.length) {
+        widthByNode.set(nodeId, 1);
+        return 1;
+      }
+      const total = children.reduce((sum, childId) => sum + subtreeWidth(childId), 0);
+      const width = Math.max(1, total);
+      widthByNode.set(nodeId, width);
+      return width;
+    };
+
+    const unitPos = new Map();
+    const placeSubtree = (nodeId, leftUnit) => {
+      const width = subtreeWidth(nodeId);
+      const centerUnit = leftUnit + (width / 2);
+      unitPos.set(nodeId, { xUnit: centerUnit, level: levels.get(nodeId) || 0 });
+      let cursor = leftUnit;
+      const children = treeChildren.get(nodeId) || [];
+      children.forEach((childId) => {
+        placeSubtree(childId, cursor);
+        cursor += subtreeWidth(childId);
+      });
+    };
+
+    let rootCursor = 0;
+    layoutRoots.forEach((rootId) => {
+      placeSubtree(rootId, rootCursor);
+      rootCursor += subtreeWidth(rootId) + 1;
+    });
+
+    // Keep spacing wider than card width so sibling nodes never overlap.
+    const horizontalSpacing = 336;
+    const verticalSpacing = 140;
+    const originX = 32;
+    const originY = 24;
+    nodes.forEach((node) => {
+      const point = unitPos.get(node.id) || { xUnit: 0.5, level: 0 };
+      node.pos_x = toGrid(originX + (point.xUnit * horizontalSpacing));
+      node.pos_y = toGrid(originY + (point.level * verticalSpacing));
+    });
+  };
+
+  const renderCanvasNodes = () => {
+    if (!nodeCanvasCards || !nodeCanvasScene) return;
+    if (STRICT_AUTO_TREE_LAYOUT) {
+      applyAutoTreeLayout();
+    }
+    const cardWidth = 264;
+    const cardHeight = 84;
+    let maxX = 0;
+    let maxY = 0;
+    nodes.forEach((node, idx) => {
+      const left = Number(node.pos_x || 24);
+      const top = Number(node.pos_y || (24 + (idx * 128)));
+      maxX = Math.max(maxX, left + cardWidth + 24);
+      maxY = Math.max(maxY, top + cardHeight + 24);
+    });
+
+    nodeCanvasScene.style.width = `${Math.max(maxX, nodeCanvasWrap ? nodeCanvasWrap.clientWidth : 0)}px`;
+    nodeCanvasScene.style.height = `${Math.max(maxY, nodeCanvasWrap ? nodeCanvasWrap.clientHeight : 280)}px`;
+
+    nodeCanvasCards.innerHTML = nodes.map((node, idx) => {
+      const pos = { left: Number(node.pos_x || 24), top: Number(node.pos_y || (24 + (idx * 128))) };
+      const warns = nodeWarnings(node);
+      const isSelected = selectedNodeId && selectedNodeId === node.id;
+      const isActive = selectedNodeId && highlightedNodeIds.has(node.id) && selectedNodeId !== node.id;
+      const isMuted = selectedNodeId && !highlightedNodeIds.has(node.id);
+      const isConnectingSource = connectMode.from && connectMode.from === node.id;
+      const isConnectTarget = connectMode.from && hoveredConnectTargetId === node.id;
+      return `
+        <article
+          class="node-card${isSelected ? " node-card-selected" : ""}${isActive ? " node-card-active" : ""}${isMuted ? " node-card-muted" : ""}${isConnectingSource ? " node-card-connecting-source" : ""}${isConnectTarget ? " node-card-connect-target" : ""}"
+          data-canvas-node-id="${node.id}"
+          style="left:${pos.left}px;top:${pos.top}px;width:${cardWidth}px;min-height:${cardHeight}px;"
+        >
+          <div class="node-card-top">
+            <span class="node-card-name">${escapeHtml(node.name || `Node ${idx + 1}`)}</span>
+            <span class="node-card-type ${node.type}">${nodeTypeLabel(node.type)}${warns.length ? `<span class="node-card-warn-dot" title="${escapeHtml(warns.join(", "))}"></span>` : ""}</span>
+          </div>
+          <div class="node-card-edges">${escapeHtml(nodeEdgeSummary(node.id))}</div>
+          <div class="node-card-controls">
+            ${node.type === "condition"
+              ? `<span class="node-card-handle-wrap">
+                   <button class="node-card-handle true ${connectMode.from === node.id && connectMode.type === "true" ? "active" : ""}" data-canvas-connect-from="${node.id}" data-edge-type="true" type="button" title="Connect YES"></button>
+                   <span class="node-card-handle-label">YES</span>
+                 </span>
+                 <span class="node-card-handle-wrap">
+                   <button class="node-card-handle false ${connectMode.from === node.id && connectMode.type === "false" ? "active" : ""}" data-canvas-connect-from="${node.id}" data-edge-type="false" type="button" title="Connect NO"></button>
+                   <span class="node-card-handle-label">NO</span>
+                 </span>`
+              : (node.type === "end"
+                ? `<span class="branch-readonly">Terminal</span>`
+                : `<span class="node-card-handle-wrap">
+                   <button class="node-card-handle next ${connectMode.from === node.id && connectMode.type === "next" ? "active" : ""}" data-canvas-connect-from="${node.id}" data-edge-type="next" type="button" title="Connect NEXT"></button>
+                   <span class="node-card-handle-label">NEXT</span>
+                 </span>`)
+            }
+            <button class="node-card-clear-btn" data-canvas-clear-node="${node.id}" type="button">Clear Outgoing</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  };
+
+  const edgeStrokeForType = (type) => {
+    if (type === "true") return "#16a34a";
+    if (type === "false") return "#dc2626";
+    return "#4f46e5";
+  };
+
+  const drawEdgesForContext = (context) => {
+    if (!context || !context.svg || !context.sizeEl || typeof context.lookup !== "function") return;
+    const width = context.useClientSize
+      ? Math.max(context.sizeEl.clientWidth || 0, 0)
+      : Math.max(context.sizeEl.scrollWidth || 0, context.sizeEl.clientWidth || 0);
+    const height = context.useClientSize
+      ? Math.max(context.sizeEl.clientHeight || 0, 0)
+      : Math.max(context.sizeEl.scrollHeight || 0, context.sizeEl.clientHeight || 0);
+    context.svg.innerHTML = "";
+    context.svg.setAttribute("width", String(width));
+    context.svg.setAttribute("height", String(height));
+    context.svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    connections.forEach((edge) => {
+      const fromEl = context.lookup(String(edge.from || ""));
+      const toEl = context.lookup(String(edge.to || ""));
+      if (!fromEl || !toEl) return;
+      const from = context.fromPoint(fromEl, edge);
+      const to = context.toPoint(toEl, edge);
+      const bend = Math.max(40, Math.abs(to.x - from.x) * 0.35);
+      const d = `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("stroke", edgeStrokeForType(edge.type));
+      path.setAttribute("data-edge-key", edgeKey(edge));
+      const isHighlighted = highlightedEdgeKeys.has(edgeKey(edge));
+      path.setAttribute("stroke-width", isHighlighted ? "3" : "2");
+      path.setAttribute("opacity", selectedNodeId ? (isHighlighted ? "0.95" : "0.22") : "0.85");
+      context.svg.appendChild(path);
+    });
+
+    if (context.isCanvas && connectMode.from && connectMode.type) {
+      const fromEl = context.lookup(connectMode.from);
+      if (!fromEl) return;
+      const fromPoint = context.fromPoint(fromEl, connectMode);
+      let toPoint = null;
+      const hoverEl = hoveredConnectTargetId ? context.lookup(hoveredConnectTargetId) : null;
+      if (hoverEl && hoveredConnectTargetId !== connectMode.from) {
+        toPoint = context.toPoint(hoverEl, connectMode);
+      } else if (previewPointer && Number.isFinite(previewPointer.x) && Number.isFinite(previewPointer.y)) {
+        toPoint = previewPointer;
+      }
+      if (!toPoint) return;
+      const bend = Math.max(40, Math.abs(toPoint.x - fromPoint.x) * 0.35);
+      const previewPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      previewPath.setAttribute("d", `M ${fromPoint.x} ${fromPoint.y} C ${fromPoint.x + bend} ${fromPoint.y}, ${toPoint.x - bend} ${toPoint.y}, ${toPoint.x} ${toPoint.y}`);
+      previewPath.setAttribute("stroke", edgeStrokeForType(connectMode.type));
+      previewPath.setAttribute("stroke-width", "2.8");
+      previewPath.setAttribute("opacity", "0.92");
+      previewPath.classList.add("edge-preview");
+      context.svg.appendChild(previewPath);
+    }
+  };
+
+  const drawAllEdges = () => {
+    if (nodeCanvasCards) {
+      nodeCanvasCards.querySelectorAll("[data-canvas-node-id]").forEach((card) => {
+        const nodeId = String(card.getAttribute("data-canvas-node-id") || "");
+        const isHoveredTarget = Boolean(connectMode.from && hoveredConnectTargetId && hoveredConnectTargetId === nodeId);
+        card.classList.toggle("node-card-connect-target", isHoveredTarget);
+      });
+    }
+    if (nodeEdgesSvg) {
+      nodeEdgesSvg.innerHTML = "";
+    }
+
+    if (nodeCanvasEdgesSvg && nodeCanvasScene && nodeCanvasCards) {
+      const cardMap = new Map();
+      nodeCanvasCards.querySelectorAll("[data-canvas-node-id]").forEach((card) => {
+        cardMap.set(String(card.getAttribute("data-canvas-node-id") || ""), card);
+      });
+      drawEdgesForContext({
+        svg: nodeCanvasEdgesSvg,
+        sizeEl: nodeCanvasScene,
+        isCanvas: true,
+        lookup: (nodeId) => cardMap.get(nodeId),
+        fromPoint: (card, edge) => {
+          const edgeType = String(edge && edge.type ? edge.type : connectMode.type || "next");
+          const handle = card.querySelector(`.node-card-handle[data-edge-type="${edgeType}"]`);
+          if (handle) {
+            const left = Number(card.offsetLeft || 0) + Number(handle.offsetLeft || 0);
+            const top = Number(card.offsetTop || 0) + Number(handle.offsetTop || 0);
+            return {
+              x: left + (handle.offsetWidth || 0),
+              y: top + ((handle.offsetHeight || 0) / 2),
+            };
+          }
+          return {
+            x: (card.offsetLeft || 0) + card.offsetWidth,
+            y: card.offsetTop + (card.offsetHeight / 2),
+          };
+        },
+        toPoint: (card) => ({
+          x: (card.offsetLeft || 0),
+          y: card.offsetTop + (card.offsetHeight / 2),
+        }),
+      });
+    }
+  };
+
+  if (prefill && prefill.sender_name && senderNameInput) senderNameInput.value = String(prefill.sender_name);
+  if (prefill && prefill.sender_email && senderEmailInput) senderEmailInput.value = String(prefill.sender_email);
+
+  const selectedIds = new Set(((prefill && prefill.selected_ids) || []).map((x) => String(x)));
+  const applySelectedContactIds = (ids) => {
+    if (!contactsList) return;
+    const selected = new Set((Array.isArray(ids) ? ids : []).map((id) => String(id)));
+    contactsList.querySelectorAll(".contact-check").forEach((check) => {
+      check.checked = selected.has(String(check.value));
+    });
+  };
+  if (contactsList && selectedIds.size) {
+    applySelectedContactIds(Array.from(selectedIds));
+  }
+
+  maybeRestoreBuilderDraftState();
+
+  const showStatus = (message, isError = false) => {
+    if (!statusMsg) return;
+    statusMsg.className = `status-msg ${isError ? "err" : "ok"}`;
+    statusMsg.textContent = message;
+  };
+
+  const setLaunchProgress = (percent, text) => {
+    const clamped = Math.max(0, Math.min(100, Number(percent || 0)));
+    if (launchModalProgressFill) {
+      launchModalProgressFill.style.width = `${clamped}%`;
+    }
+    if (launchModalProgressMeta) {
+      launchModalProgressMeta.textContent = `${Math.round(clamped)}%`;
+    }
+    if (launchModalStatus && text) {
+      launchModalStatus.textContent = text;
+    }
+  };
+
+  const openLaunchModal = (text) => {
+    if (!launchModal) return;
+    launchModal.classList.add("show");
+    launchModal.setAttribute("aria-hidden", "false");
+    if (launchModalCloseBtn) {
+      launchModalCloseBtn.disabled = true;
+      launchModalCloseBtn.textContent = "Please wait…";
+    }
+    setLaunchProgress(8, text || "Preparing launch…");
+  };
+
+  const completeLaunchModal = (ok, message) => {
+    if (!launchModal) return;
+    setLaunchProgress(ok ? 100 : 100, message || (ok ? "Sequence launched." : "Launch failed."));
+    if (launchModalCloseBtn) {
+      launchModalCloseBtn.disabled = false;
+      launchModalCloseBtn.textContent = ok ? "Continue" : "Close";
+      launchModalCloseBtn.onclick = () => {
+        launchModal.classList.remove("show");
+        launchModal.setAttribute("aria-hidden", "true");
+      };
+      if (!ok) {
+        // auto-close modal after brief delay on failure so it doesn't look stuck
+        setTimeout(() => {
+          try {
+            launchModal.classList.remove("show");
+            launchModal.setAttribute("aria-hidden", "true");
+          } catch (e) { /* ignore */ }
+        }, 1400);
+      }
+    }
+  };
+
+  clearConnectMode();
+
+  const renderStartNode = () => {
+    if (!startNodeSelect) return;
+    startNodeSelect.innerHTML = nodes.map((n, idx) => {
+      const label = `Node ${idx + 1} (${n.type})`;
+      return `<option value="${n.id}" ${startNodeId === n.id ? "selected" : ""}>${label}</option>`;
+    }).join("");
+    if (!startNodeId && nodes.length) {
+      startNodeId = nodes[0].id;
+      startNodeSelect.value = startNodeId;
+    }
+  };
+
+  const scrollRowIntoView = (nodeId) => {
+    const row = Array.from(tbody.querySelectorAll("tr[data-row-node-id]"))
+      .find((item) => String(item.getAttribute("data-row-node-id") || "") === String(nodeId || ""));
+    if (row) {
+      row.scrollIntoView({ block: "nearest" });
+    }
+  };
+
+  const startCanvasDrag = (card, event) => {
+    if (STRICT_AUTO_TREE_LAYOUT) return;
+    const nodeId = String(card.getAttribute("data-canvas-node-id") || "");
+    const node = findNode(nodeId);
+    if (!node || !nodeCanvasWrap || !nodeCanvasScene) return;
+    const cardRect = card.getBoundingClientRect();
+    const wrapRect = nodeCanvasWrap.getBoundingClientRect();
+    dragState = {
+      nodeId,
+      pointerId: event.pointerId,
+      offsetX: event.clientX - cardRect.left,
+      offsetY: event.clientY - cardRect.top,
+      wrapRect,
+      moved: false,
+    };
+    if (typeof card.setPointerCapture === "function") {
+      card.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const moveCanvasDrag = (event) => {
+    if (STRICT_AUTO_TREE_LAYOUT) return;
+    if (!dragState || !nodeCanvasWrap || !nodeCanvasScene) return;
+    const node = findNode(dragState.nodeId);
+    const card = nodeCanvasCards
+      ? nodeCanvasCards.querySelector(`[data-canvas-node-id="${dragState.nodeId}"]`)
+      : null;
+    if (!node || !card) return;
+    const sceneWidth = Math.max(nodeCanvasScene.scrollWidth || 0, nodeCanvasScene.clientWidth || 0);
+    const sceneHeight = Math.max(nodeCanvasScene.scrollHeight || 0, nodeCanvasScene.clientHeight || 0);
+    const nextX = toGrid(event.clientX - dragState.wrapRect.left + nodeCanvasWrap.scrollLeft - dragState.offsetX);
+    const nextY = toGrid(event.clientY - dragState.wrapRect.top + nodeCanvasWrap.scrollTop - dragState.offsetY);
+    node.pos_x = Math.max(0, Math.min(nextX, Math.max(0, sceneWidth - card.offsetWidth)));
+    node.pos_y = Math.max(0, Math.min(nextY, Math.max(0, sceneHeight - card.offsetHeight)));
+    card.style.left = `${node.pos_x}px`;
+    card.style.top = `${node.pos_y}px`;
+    drawAllEdges();
+    dragState.moved = true;
+  };
+
+  const endCanvasDrag = () => {
+    if (STRICT_AUTO_TREE_LAYOUT) return;
+    if (!dragState) return;
+    if (dragState.moved) {
+      lastDraggedNodeId = dragState.nodeId;
+      lastDragAt = Date.now();
+      showStatus("Node position updated.");
+    }
+    dragState = null;
+    renderNodes();
+  };
+
+  const renderNodes = () => {
+    if (!tbody) return;
+    sanitizeConnections();
+    applyConnectionsToNodes();
+    if (selectedNodeId && nodeExists(selectedNodeId)) {
+      setHighlightedFromNode(selectedNodeId);
+    } else {
+      selectedNodeId = "";
+      highlightedNodeIds = new Set();
+      highlightedEdgeKeys = new Set();
+    }
+    tbody.innerHTML = nodes.map((n, idx) => {
+      const name = n.name || `Node ${idx + 1}`;
+      const typeSelect = `
+        <select class="seq-select node-field" data-node-id="${n.id}" data-key="type">
+          <option value="email" ${n.type === "email" ? "selected" : ""}>Email</option>
+          <option value="delay" ${n.type === "delay" ? "selected" : ""}>Delay</option>
+          <option value="condition" ${n.type === "condition" ? "selected" : ""}>Condition</option>
+          <option value="end" ${n.type === "end" ? "selected" : ""}>End</option>
+        </select>
+      `;
+      let config = "";
+      if (n.type === "email") {
+        config = `
+          <div class="email-config-box">
+            <button class="seq-btn template-link-btn" type="button" data-open-template-node="${n.id}">
+              Open Template Page
+            </button>
+            <div class="email-template-meta">
+              ${n.subject
+                ? `<strong>Draft:</strong> ${escapeHtml(n.subject)}`
+                : "No draft linked yet. Open template page, create blank/template, and Save Draft."
+              }
+            </div>
+          </div>
+        `;
+      } else if (n.type === "delay") {
+        config =
+          `<input class="seq-input node-field node-mini" data-node-id="${n.id}" data-key="delay_value" type="number" min="1" value="${Number(n.delay_value || 1)}">`
+          + `<select class="seq-select node-field node-mini" data-node-id="${n.id}" data-key="delay_unit">`
+          + `<option value="minutes" ${n.delay_unit === "minutes" ? "selected" : ""}>Minutes</option>`
+          + `<option value="hours" ${n.delay_unit === "hours" ? "selected" : ""}>Hours</option>`
+          + `<option value="days" ${n.delay_unit === "days" ? "selected" : ""}>Days</option>`
+          + `<option value="months" ${n.delay_unit === "months" ? "selected" : ""}>Months</option>`
+          + `</select>`;
+      } else if (n.type === "condition") {
+        config =
+          `<select class="seq-select node-field" data-node-id="${n.id}" data-key="condition_type">`
+          + `<option value="always" ${n.condition_type === "always" ? "selected" : ""}>Always</option>`
+          + `<option value="opened" ${n.condition_type === "opened" ? "selected" : ""}>Opened</option>`
+          + `<option value="not_opened" ${n.condition_type === "not_opened" ? "selected" : ""}>Not Opened</option>`
+          + `<option value="clicked" ${n.condition_type === "clicked" ? "selected" : ""}>Clicked</option>`
+          + `<option value="not_clicked" ${n.condition_type === "not_clicked" ? "selected" : ""}>Not Clicked</option>`
+          + `<option value="replied" ${n.condition_type === "replied" ? "selected" : ""}>Replied</option>`
+          + `<option value="applied" ${n.condition_type === "applied" ? "selected" : ""}>Applied</option>`
+          + `</select>`;
+      } else {
+        config = `<span class="branch-readonly">Terminal node. Sequence ends here.</span>`;
+      }
+
+      const isInvalid = n.type === "email" && (!(n.subject || "").trim() || !(n.body_html || "").trim());
+      return `
+        <tr class="${isInvalid ? 'node-invalid' : ''}" data-row-node-id="${n.id}">
+          <td><input class="seq-input node-field" data-node-id="${n.id}" data-key="name" value="${(name || "").replaceAll('"', "&quot;")}"></td>
+          <td>${typeSelect}</td>
+          <td>${config}</td>
+          <td><span class="branch-readonly">${n.type === "condition" ? "-" : (n.type === "end" ? "-" : (n.next ? nodeLabelById(n.next) : "End"))}</span></td>
+          <td><span class="branch-readonly">${n.type === "condition" ? (n.true ? nodeLabelById(n.true) : "End") : "-"}</span></td>
+          <td><span class="branch-readonly">${n.type === "condition" ? (n.false ? nodeLabelById(n.false) : "End") : "-"}</span></td>
+          <td>${edgesPreviewHtml(n.id)}</td>
+          <td><span class="branch-readonly">Use canvas dots</span></td>
+          <td>
+            <div class="connect-stack">
+              ${n.type === "condition"
+                ? `<button class="seq-btn" type="button" data-end-branch-node="${n.id}" data-end-branch-type="true">End YES</button>
+                   <button class="seq-btn" type="button" data-end-branch-node="${n.id}" data-end-branch-type="false">End NO</button>`
+                : (n.type === "end"
+                  ? ``
+                  : `<button class="seq-btn" type="button" data-end-branch-node="${n.id}" data-end-branch-type="next">End NEXT</button>`)}
+              <button class="seq-btn warning clear-outgoing-btn" type="button" data-node-id="${n.id}">Clear Outgoing</button>
+              <button class="seq-btn delete-node-btn" type="button" data-node-id="${n.id}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    try { if (typeof updateLaunchButtonState === 'function') updateLaunchButtonState(); } catch (e) { }
+
+    renderStartNode();
+
+    tbody.querySelectorAll("tr[data-row-node-id]").forEach((row) => {
+      const nodeId = String(row.getAttribute("data-row-node-id") || "");
+      row.classList.toggle("node-row-selected", Boolean(selectedNodeId && selectedNodeId === nodeId));
+      row.classList.toggle("node-row-active", Boolean(selectedNodeId && highlightedNodeIds.has(nodeId) && selectedNodeId !== nodeId));
+      row.addEventListener("click", (event) => {
+        const interactive = event.target.closest("input,select,textarea,button,label");
+        if (interactive) return;
+        setHighlightedFromNode(nodeId);
+        renderNodes();
+        const card = nodeCanvasCards ? Array.from(nodeCanvasCards.querySelectorAll("[data-canvas-node-id]"))
+          .find((item) => String(item.getAttribute("data-canvas-node-id") || "") === nodeId) : null;
+        if (card) {
+          card.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      });
+    });
+
+    tbody.querySelectorAll(".node-field").forEach((field) => {
+      field.addEventListener("change", () => {
+        const nodeId = String(field.getAttribute("data-node-id") || "");
+        const key = String(field.getAttribute("data-key") || "");
+        const node = nodes.find((item) => item.id === nodeId);
+        if (!node || !key) return;
+        node[key] = field.value;
+        if (key === "type") {
+          if (node.type === "email") {
+            node.next = node.next || "";
+            connections = connections.filter((edge) => !(edge.from === node.id && (edge.type === "true" || edge.type === "false")));
+          } else if (node.type === "delay") {
+            node.delay_value = Math.max(1, Number(node.delay_value || 1));
+            node.delay_unit = node.delay_unit || "days";
+            node.next = node.next || "";
+            connections = connections.filter((edge) => !(edge.from === node.id && (edge.type === "true" || edge.type === "false")));
+          } else if (node.type === "condition") {
+            node.condition_type = node.condition_type || "always";
+            node.true = node.true || "";
+            node.false = node.false || "";
+            node.next = "";
+            connections = connections.filter((edge) => !(edge.from === node.id && edge.type === "next"));
+          } else if (node.type === "end") {
+            node.next = "";
+            node.true = "";
+            node.false = "";
+            connections = connections.filter((edge) => edge.from !== node.id);
+          }
+          sanitizeConnections();
+          applyConnectionsToNodes();
+          renderNodes();
+        }
+      });
+    });
+
+    // Disable template open buttons when no contacts selected
+    const templateBtns = tbody.querySelectorAll('.template-link-btn');
+    const updateTemplateButtons = () => {
+      const hasContacts = getSelectedContactIds().length > 0;
+      templateBtns.forEach((b) => {
+        b.disabled = !hasContacts;
+        b.classList.toggle('disabled', !hasContacts);
+      });
+      // persist selection so it survives navigation / page reloads
+      try { persistSelectedRecipients(); } catch (e) { }
+    };
+    updateTemplateButtons();
+    try { updateLaunchButtonState(); } catch (e) { }
+
+    // When user tries to open a template without selecting contacts,
+    // show a small modal that nudges them to select recipients.
+    const openRecipientsPanel = () => {
+      if (!contactsList) return;
+      contactsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const first = contactsList.querySelector('.contact-check');
+      if (first) first.focus();
+    };
+
+    const showSelectContactsModal = () => {
+      const existing = document.getElementById('select-contacts-modal');
+      if (existing) return;
+      
+      // Get all available contact rows from the left panel
+      const allContactRows = contactsList ? Array.from(contactsList.querySelectorAll('.contact-row')) : [];
+      const currentSelectedIds = new Set(getSelectedContactIds());
+      
+      const overlay = document.createElement('div');
+      overlay.id = 'select-contacts-modal';
+      overlay.style.position = 'fixed';
+      overlay.style.left = '0';
+      overlay.style.top = '0';
+      overlay.style.right = '0';
+      overlay.style.bottom = '0';
+      overlay.style.background = 'rgba(0,0,0,0.35)';
+      overlay.style.display = 'flex';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+      overlay.style.zIndex = '9999';
+
+      const box = document.createElement('div');
+      box.style.background = 'white';
+      box.style.padding = '18px';
+      box.style.borderRadius = '8px';
+      box.style.maxWidth = '400px';
+      box.style.width = '90%';
+      box.style.maxHeight = '70vh';
+      box.style.display = 'flex';
+      box.style.flexDirection = 'column';
+      box.style.boxShadow = '0 6px 30px rgba(0,0,0,0.15)';
+
+      const title = document.createElement('div');
+      title.style.fontWeight = '700';
+      title.style.marginBottom = '8px';
+      title.style.fontSize = '16px';
+      title.textContent = 'Select recipients for this sequence';
+
+      const msg = document.createElement('div');
+      msg.style.marginBottom = '12px';
+      msg.style.fontSize = '13px';
+      msg.style.color = '#666';
+      msg.textContent = 'Check which contacts should receive this sequence:';
+
+      const contactsContainer = document.createElement('div');
+      contactsContainer.style.flex = '1';
+      contactsContainer.style.overflowY = 'auto';
+      contactsContainer.style.marginBottom = '12px';
+      contactsContainer.style.border = '1px solid #ddd';
+      contactsContainer.style.borderRadius = '4px';
+      contactsContainer.style.padding = '8px';
+
+      if (allContactRows.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.padding = '12px';
+        empty.style.textAlign = 'center';
+        empty.style.color = '#999';
+        empty.textContent = 'No contacts available.';
+        contactsContainer.appendChild(empty);
+      } else {
+        const localSelectedIds = new Set(currentSelectedIds);
+        allContactRows.forEach((row) => {
+          // contact id stored on the input value
+          const checkbox = row.querySelector('.contact-check');
+          const contactId = checkbox ? Number(checkbox.value) : null;
+          const nameEl = row.querySelector('.contact-name');
+          const emailEl = row.querySelector('.contact-email');
+          const name = nameEl ? nameEl.textContent.trim() : '';
+          const email = emailEl ? emailEl.textContent.trim() : '';
+
+          const item = document.createElement('label');
+          item.style.display = 'flex';
+          item.style.alignItems = 'center';
+          item.style.padding = '8px';
+          item.style.borderRadius = '4px';
+          item.style.cursor = 'pointer';
+          item.style.userSelect = 'none';
+          item.style.marginBottom = '4px';
+
+          const checkInput = document.createElement('input');
+          checkInput.type = 'checkbox';
+          checkInput.style.marginRight = '8px';
+          checkInput.checked = localSelectedIds.has(contactId);
+          checkInput.addEventListener('change', () => {
+            if (checkInput.checked) {
+              localSelectedIds.add(contactId);
+              item.style.background = '#f3e5f5';
+            } else {
+              localSelectedIds.delete(contactId);
+              item.style.background = '';
+            }
+          });
+
+          const info = document.createElement('div');
+          info.style.flex = '1';
+          info.innerHTML = `<strong>${name}</strong><br><span style="font-size:12px;color:#999;">${email}</span>`;
+
+          if (localSelectedIds.has(contactId)) {
+            item.style.background = '#f3e5f5';
+          }
+
+          item.appendChild(checkInput);
+          item.appendChild(info);
+          contactsContainer.appendChild(item);
+        });
+      }
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.justifyContent = 'flex-end';
+      actions.style.gap = '8px';
+
+      const proceedBtn = document.createElement('button');
+      proceedBtn.type = 'button';
+      proceedBtn.className = 'seq-btn';
+      proceedBtn.textContent = 'Proceed';
+      proceedBtn.addEventListener('click', () => {
+        // Update the actual checkboxes in the left panel
+        const allChecks = contactsList ? contactsList.querySelectorAll('.contact-check') : [];
+        allChecks.forEach((check) => {
+          const contactId = Number(check.value);
+          const shouldCheck = localSelectedIds.has(contactId);
+          if (check.checked !== shouldCheck) {
+            check.checked = shouldCheck;
+            check.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+        document.body.removeChild(overlay);
+        updateTemplateButtons();
+        try { updateLaunchButtonState(); } catch (e) { }
+      });
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'seq-btn';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', () => {
+        if (document.getElementById('select-contacts-modal')) document.body.removeChild(overlay);
+      });
+
+      actions.appendChild(cancelBtn);
+      actions.appendChild(proceedBtn);
+      box.appendChild(title);
+      box.appendChild(msg);
+      box.appendChild(contactsContainer);
+      box.appendChild(actions);
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+      proceedBtn.focus();
+    };
+
+    // Persist selected recipients so selection survives navigation and reloads
+    function persistSelectedRecipients() {
+      try {
+        const ids = getSelectedContactIds();
+        sessionStorage.setItem(sequenceRecipientsSelectedKey, JSON.stringify({ ids: ids, at: new Date().toISOString() }));
+      } catch (_e) { }
+    }
+
+    // Apply persisted selection on load (if present)
+    try {
+      const raw = sessionStorage.getItem(sequenceRecipientsSelectedKey);
+      if (raw && contactsList) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.ids)) {
+          const allChecks = contactsList.querySelectorAll('.contact-check');
+          allChecks.forEach((c) => {
+            c.checked = parsed.ids.includes(Number(c.value));
+          });
+        }
+      }
+    } catch (_e) { }
+    try { if (typeof updateTemplateButtons === 'function') updateTemplateButtons(); } catch (e) { }
+    try { if (typeof updateLaunchButtonState === 'function') updateLaunchButtonState(); } catch (e) { }
+
+    // Persist when the user changes selection in the contacts list
+    if (contactsList) {
+      contactsList.addEventListener('change', (ev) => {
+        const target = ev.target || ev.srcElement;
+        if (target && target.classList && target.classList.contains('contact-check')) {
+          try { persistSelectedRecipients(); } catch (e) { }
+          try { updateTemplateButtons(); } catch (e) { }
+          try { updateLaunchButtonState(); } catch (e) { }
+        }
+      });
+    }
+
+    // Attach open-template click handler (single unified handler)
+    tbody.querySelectorAll("[data-open-template-node]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nodeId = String(btn.getAttribute("data-open-template-node") || "");
+        const node = findNode(nodeId);
+        if (!node || node.type !== "email") return;
+        
+        const selectedEmails = getSelectedContactEmails();
+        // If no emails selected, prompt user to choose recipients first.
+        if (!selectedEmails.length) {
+          showSelectContactsModal();
+          return;
+        }
+        
+        snapshotBuilderDraftState();
+        try {
+          sessionStorage.setItem(
+            sequenceRecipientsSeedKey,
+            JSON.stringify({
+              step: nodeId,
+              at: new Date().toISOString(),
+              emails: selectedEmails,
+            })
+          );
+        } catch (_error) {
+          // Ignore storage failures and continue with URL fallback.
+        }
+        
+        const target = new URL(marketingEmailUrl, window.location.origin);
+        target.searchParams.set("return_to", window.location.href);
+        target.searchParams.set("sequence_step", nodeId);
+        if (selectedEmails.length) {
+          target.searchParams.set("to", selectedEmails.join(","));
+        }
+        window.location.href = target.toString();
+      });
+    });
+
+    tbody.querySelectorAll(".delete-node-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nodeId = String(btn.getAttribute("data-node-id") || "");
+        if (nodes.length <= 1) {
+          showStatus("At least one node is required.", true);
+          return;
+        }
+        nodes = nodes.filter((item) => item.id !== nodeId);
+        removeNodeEdges(nodeId);
+        sanitizeConnections();
+        applyConnectionsToNodes();
+        if (startNodeId === nodeId) {
+          startNodeId = nodes[0] ? nodes[0].id : "";
+        }
+        if (connectMode.from === nodeId) {
+          clearConnectMode();
+        }
+        if (selectedNodeId === nodeId) {
+          selectedNodeId = "";
+          highlightedNodeIds = new Set();
+          highlightedEdgeKeys = new Set();
+        }
+        renderNodes();
+      });
+    });
+
+    tbody.querySelectorAll(".clear-outgoing-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nodeId = String(btn.getAttribute("data-node-id") || "");
+        if (!nodeId) return;
+        removeNodeEdges(nodeId, "outgoing");
+        sanitizeConnections();
+        applyConnectionsToNodes();
+        clearConnectMode();
+        hoveredConnectTargetId = "";
+        previewPointer = null;
+        if (selectedNodeId && nodeExists(selectedNodeId)) {
+          setHighlightedFromNode(selectedNodeId);
+        }
+        showStatus("Outgoing connections cleared.");
+        renderNodes();
+      });
+    });
+
+    tbody.querySelectorAll("[data-end-branch-node]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nodeId = String(btn.getAttribute("data-end-branch-node") || "");
+        const edgeType = String(btn.getAttribute("data-end-branch-type") || "next");
+        if (!nodeId || !nodeExists(nodeId)) return;
+        connections = connections.filter((edge) => !(edge.from === nodeId && edge.type === edgeType));
+        sanitizeConnections();
+        applyConnectionsToNodes();
+        clearConnectMode();
+        hoveredConnectTargetId = "";
+        previewPointer = null;
+        if (selectedNodeId && nodeExists(selectedNodeId)) {
+          setHighlightedFromNode(selectedNodeId);
+        }
+        showStatus(`${edgeTypeLabel(edgeType)} set to End.`);
+        renderNodes();
+      });
+    });
+
+    refreshFlowHealth();
+    renderCanvasNodes();
+    drawAllEdges();
+    scheduleAutosave();
+  };
+
+  const connectToTargetNode = (targetId) => {
+    const nodeId = String(targetId || "");
+    if (!nodeId || !connectMode.from || !connectMode.type) return false;
+    if (connectMode.from === nodeId) {
+      showStatus("Self-loop is not allowed. Choose a different target node.", true);
+      return false;
+    }
+    const edgeType = connectMode.type;
+    upsertEdge(connectMode.from, connectMode.type, nodeId);
+    const sourceId = connectMode.from;
+    clearConnectMode();
+    setHighlightedFromNode(sourceId);
+    showStatus(`${edgeTypeLabel(edgeType)} connected to ${nodeLabelById(nodeId)}.`);
+    renderNodes();
+    return true;
+  };
+
+  if (startNodeSelect) {
+    startNodeSelect.addEventListener("change", () => {
+      startNodeId = String(startNodeSelect.value || "");
+      renderNodes();
+    });
+  }
+
+  const getSelectedContactIds = () => {
+    if (!contactsList) return [];
+    return Array.from(contactsList.querySelectorAll(".contact-check:checked"))
+      .map((item) => Number(item.value))
+      .filter((value) => Number.isInteger(value));
+  };
+
+  const allEmailNodesHaveContent = () => {
+    return nodes.every((n) => {
+      if (n.type !== "email") return true;
+      const subject = String(n.subject || "").trim();
+      const body = String(n.body_html || "").trim();
+      return subject.length > 0 && body.length > 0;
+    });
+  };
+
+  const updateLaunchButtonState = () => {
+    if (!launchBtn) return;
+    const hasContacts = getSelectedContactIds().length > 0;
+    const emailReady = allEmailNodesHaveContent();
+    const enabled = hasContacts && emailReady;
+    launchBtn.disabled = !enabled;
+    launchBtn.classList.toggle('disabled', !enabled);
+  };
+
+  const getSelectedContactEmails = () => {
+    if (!contactsList) return [];
+    const seen = new Set();
+    return Array.from(contactsList.querySelectorAll(".contact-check:checked"))
+      .map((item) => {
+        const row = item.closest(".contact-row");
+        const emailEl = row ? row.querySelector(".contact-email") : null;
+        return String(emailEl ? emailEl.textContent : "").trim().toLowerCase();
+      })
+      .filter((email) => {
+        if (!email || !email.includes("@")) return false;
+        if (seen.has(email)) return false;
+        seen.add(email);
+        return true;
+      });
+  };
+
+  const contactRows = () => Array.from(contactsList ? contactsList.querySelectorAll(".contact-row[data-contact-type]") : []);
+
+  const applyContactFilters = () => {
+    if (!contactsList) return;
+    const query = String(contactsSearchInput ? contactsSearchInput.value : "").trim().toLowerCase();
+    const type = String(contactsTypeFilter ? contactsTypeFilter.value : "all").toLowerCase();
+    let visibleCount = 0;
+    contactRows().forEach((row) => {
+      const rowType = String(row.getAttribute("data-contact-type") || "jobseeker").toLowerCase();
+      const rowSearch = String(row.getAttribute("data-contact-search") || "").toLowerCase();
+      const typeMatch = type === "all" || rowType === type;
+      const queryMatch = !query || rowSearch.includes(query);
+      const show = typeMatch && queryMatch;
+      row.hidden = !show;
+      if (show) visibleCount += 1;
+    });
+    if (contactsFilterEmpty) {
+      contactsFilterEmpty.classList.toggle("show", visibleCount === 0 && contactRows().length > 0);
+    }
+  };
+
+  const getCsrfToken = () => {
+    const name = "csrftoken=";
+    const decodedCookie = decodeURIComponent(document.cookie || "");
+    const parts = decodedCookie.split(";");
+    for (let i = 0; i < parts.length; i += 1) {
+      const c = parts[i].trim();
+      if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
+    }
+    return "";
+  };
+
+  const buildPayload = (options = {}) => {
+    const allowCreate = Boolean(options.allowCreate);
+    sanitizeConnections();
+    applyConnectionsToNodes();
+    const contactIds = getSelectedContactIds();
+    return {
+      campaign_id: campaignId || undefined,
+      allow_create: allowCreate,
+      select_mode: contactIds.length ? "selected" : "all",
+      contact_ids: contactIds,
+      template_key: "sequence_builder_graph",
+      sender_name: (senderNameInput ? senderNameInput.value : "").trim() || "New Sequence",
+      sender_email: (senderEmailInput ? senderEmailInput.value : "").trim(),
+      schedule_type: "now",
+      daily_limit: 120,
+      include_unsubscribe: true,
+      preferred_send_hour: 10,
+      preferred_send_minute: 0,
+      start_node: startNodeId || (nodes[0] ? nodes[0].id : ""),
+      connections: connections.map((edge) => ({ from: edge.from, to: edge.to, type: edge.type })),
+      nodes: nodes.map((n) => ({
+        id: n.id,
+        type: n.type,
+        name: n.name || "",
+        next: n.type === "condition" ? "" : (n.next || ""),
+        true: n.type === "condition" ? (n.true || "") : "",
+        false: n.type === "condition" ? (n.false || "") : "",
+        subject: n.type === "email" ? (n.subject || "") : "",
+        body_html: n.type === "email" ? (n.body_html || "") : "",
+        delay_value: n.type === "delay" ? Math.max(1, Number(n.delay_value || 1)) : 0,
+        delay_unit: n.type === "delay" ? (n.delay_unit || "days") : "days",
+        condition_type: n.type === "condition" ? (n.condition_type || "always") : "always",
+        pos_x: Number.isFinite(Number(n.pos_x)) ? Number(n.pos_x) : null,
+        pos_y: Number.isFinite(Number(n.pos_y)) ? Number(n.pos_y) : null,
+      })),
+    };
+  };
+
+  const currentAutosaveKey = () => `${sequenceAutosaveBaseKey}:${campaignId ? String(campaignId) : "new"}`;
+
+  const autosaveSnapshot = () => ({
+    campaign_id: campaignId || null,
+    start_node: startNodeId || "",
+    sender_name: (senderNameInput ? senderNameInput.value : "").trim() || "",
+    sender_email: (senderEmailInput ? senderEmailInput.value : "").trim() || "",
+    selected_ids: getSelectedContactIds().map((id) => String(id)),
+    nodes: nodes.map((n) => ({
+      id: n.id,
+      type: n.type,
+      name: n.name || "",
+      next: n.next || "",
+      true: n.true || "",
+      false: n.false || "",
+      subject: n.subject || "",
+      body_html: n.body_html || "",
+      delay_value: Number(n.delay_value || 1) || 1,
+      delay_unit: n.delay_unit || "days",
+      condition_type: n.condition_type || "always",
+      pos_x: Number.isFinite(Number(n.pos_x)) ? Number(n.pos_x) : null,
+      pos_y: Number.isFinite(Number(n.pos_y)) ? Number(n.pos_y) : null,
+    })),
+    at: new Date().toISOString(),
+  });
+
+  const autosaveSignature = () => {
+    try {
+      return JSON.stringify(autosaveSnapshot());
+    } catch (_error) {
+      return "";
+    }
+  };
+
+  const persistAutosaveLocal = () => {
+    try {
+      localStorage.setItem(currentAutosaveKey(), JSON.stringify(autosaveSnapshot()));
+      if (campaignId) {
+        localStorage.removeItem(`${sequenceAutosaveBaseKey}:new`);
+      }
+    } catch (_error) {
+      // Ignore storage quota / private mode issues.
+    }
+  };
+
+  const restoreAutosaveLocal = () => {
+    const tryKeys = [currentAutosaveKey()];
+    if (campaignId) {
+      tryKeys.push(`${sequenceAutosaveBaseKey}:new`);
+    }
+    for (const key of tryKeys) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.nodes) || !saved.nodes.length) continue;
+        nodes = saved.nodes.map(normalizeNode);
+        startNodeId = String(saved.start_node || (nodes[0] && nodes[0].id) || startNodeId || "");
+        if (senderNameInput && saved.sender_name) senderNameInput.value = String(saved.sender_name);
+        if (senderEmailInput && saved.sender_email) senderEmailInput.value = String(saved.sender_email);
+        if (contactsList && Array.isArray(saved.selected_ids)) {
+          const selected = new Set(saved.selected_ids.map((id) => String(id)));
+          contactsList.querySelectorAll(".contact-check").forEach((check) => {
+            check.checked = selected.has(String(check.value));
+          });
+        }
+        return true;
+      } catch (_error) {
+        // Ignore parse issues and try next key.
+      }
+    }
+    return false;
+  };
+
+  if (!returnedFromBuilder) {
+    restoreAutosaveLocal();
+  }
+  rebuildConnectionsFromNodes();
+  maybeRestoreNodeDraftFromBuilder();
+
+  const autosaveServer = async () => {
+    if (launchInProgress) return;
+    if (autosaveInFlight) return;
+    const now = Date.now();
+    if ((now - autosaveServerLastAt) < 9000) return;
+    autosaveInFlight = true;
+    autosaveServerLastAt = now;
+    try {
+      const payload = buildPayload({ allowCreate: false });
+      const response = await fetch(saveGraphUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (response.ok && result.ok && result.campaign_id) {
+        campaignId = Number(result.campaign_id);
+      }
+    } catch (_error) {
+      // Silent autosave should never interrupt editing.
+    } finally {
+      autosaveInFlight = false;
+    }
+  };
+
+  const scheduleAutosave = () => {
+    if (autosaveTimer) {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+    }
+    autosaveTimer = setTimeout(() => {
+      const signature = autosaveSignature();
+      if (!signature || signature === autosaveLastSignature) return;
+      autosaveLastSignature = signature;
+      persistAutosaveLocal();
+      autosaveServer();
+    }, 900);
+  };
+
+  const graphValidationErrors = () => {
+    sanitizeConnections();
+    applyConnectionsToNodes();
+    const errors = [];
+    if (!startNodeId || !nodeExists(startNodeId)) {
+      errors.push("Start node must exist.");
+      return errors;
+    }
+
+    nodes.forEach((node) => {
+      const edges = outgoingEdges(node.id);
+      const hasNext = edges.some((edge) => edge.type === "next");
+      const hasTrue = edges.some((edge) => edge.type === "true");
+      const hasFalse = edges.some((edge) => edge.type === "false");
+      edges.forEach((edge) => {
+        if (edge.from === edge.to) {
+          errors.push(`${nodeLabelById(node.id)} has a self-loop.`);
+        }
+      });
+      if (node.type === "condition") {
+        if (!hasTrue || !hasFalse) {
+          errors.push(`${nodeLabelById(node.id)} must define both YES and NO branches.`);
+        }
+        if (hasNext) {
+          errors.push(`${nodeLabelById(node.id)} cannot have a NEXT branch.`);
+        }
+      } else if (hasTrue || hasFalse) {
+        errors.push(`${nodeLabelById(node.id)} cannot have YES/NO branches.`);
+      }
+    });
+
+    const reached = computeReachableFrom(startNodeId);
+    if (reached.nodes.size !== nodes.length) {
+      errors.push("All nodes must be reachable from the selected start node.");
+    }
+    return Array.from(new Set(errors));
+  };
+
+  const postGraph = async (url, options = {}) => {
+    const validationErrors = graphValidationErrors();
+    if (validationErrors.length) {
+      throw new Error(validationErrors[0]);
+    }
+    const payload = buildPayload(options);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCsrfToken(),
+      },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || "Request failed.");
+    }
+    if (result.campaign_id) campaignId = Number(result.campaign_id);
+    persistAutosaveLocal();
+    return result;
+  };
+
+  const saveContacts = async () => {
+    const result = await postGraph(saveGraphUrl, { allowCreate: true });
+    showStatus(result.message || "Contacts saved for this sequence.");
+    return result;
+  };
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      try {
+        const result = await postGraph(saveGraphUrl, { allowCreate: true });
+        showStatus(result.message || "Sequence graph saved.");
+      } catch (error) {
+        showStatus(error.message || "Unable to save graph.", true);
+      }
+    });
+  }
+
+  if (saveContactsBtn) {
+    saveContactsBtn.addEventListener("click", async () => {
+      try {
+        await saveContacts();
+      } catch (error) {
+        showStatus(error.message || "Unable to save contacts.", true);
+      }
+    });
+  }
+
+  if (previewFlowBtn) {
+    previewFlowBtn.addEventListener("click", () => {
+      const preview = buildFlowPreview();
+      if (!preview.ok) {
+        setPreviewOutput(preview.text, true);
+        showStatus(preview.text, true);
+        return;
+      }
+      setPreviewOutput(preview.text, false);
+      showStatus("Flow preview generated.");
+      if (startNodeId && nodeExists(startNodeId)) {
+        setHighlightedFromNode(startNodeId);
+      }
+      renderNodes();
+    });
+  }
+
+  if (launchBtn) {
+    launchBtn.addEventListener("click", async () => {
+      if (launchInProgress) return;
+      launchInProgress = true;
+      launchBtn.disabled = true;
+      if (autosaveTimer) {
+        clearTimeout(autosaveTimer);
+        autosaveTimer = null;
+      }
+      // Client-side guard: require contacts and email node content before launching
+      try {
+        const contactIds = getSelectedContactIds();
+        if (!contactIds.length) {
+          showStatus('Select at least one contact before launching.', true);
+          launchInProgress = false;
+          launchBtn.disabled = false;
+          return;
+        }
+        if (!allEmailNodesHaveContent()) {
+          showStatus('Every email node must include a subject and an email body.', true);
+          launchInProgress = false;
+          launchBtn.disabled = false;
+          return;
+        }
+      } catch (e) {
+        // fallthrough to server validation
+      }
+      try {
+        openLaunchModal("Validating flow graph…");
+        setLaunchProgress(22, "Validating flow graph…");
+        showStatus("Launching sequence...");
+        setLaunchProgress(48, "Launching sequence…");
+        const result = await postGraph(launchGraphUrl, { allowCreate: true });
+        const successMessage = result.message || "Sequence launched successfully.";
+        if (result.tick_error) {
+          showStatus(result.tick_error, true);
+        }
+        setLaunchProgress(82, "Finalizing launch…");
+        completeLaunchModal(true, successMessage);
+        setTimeout(() => {
+          window.location.href = sequencesListUrl;
+        }, 550);
+      } catch (error) {
+        const message = error && error.message ? error.message : "Unable to launch sequence.";
+        showStatus(message, true);
+        completeLaunchModal(false, message);
+      } finally {
+        launchInProgress = false;
+        launchBtn.disabled = false;
+      }
+    });
+  }
+
+  if (selectAllContactsBtn && contactsList) {
+    selectAllContactsBtn.addEventListener("click", () => {
+      contactRows().forEach((row) => {
+        if (row.hidden) return;
+        const item = row.querySelector(".contact-check");
+        if (item) item.checked = true;
+      });
+      try { updateLaunchButtonState(); } catch (e) { }
+    });
+  }
+
+  if (clearAllContactsBtn && contactsList) {
+    clearAllContactsBtn.addEventListener("click", () => {
+      contactsList.querySelectorAll(".contact-check").forEach((item) => { item.checked = false; });
+      try { updateLaunchButtonState(); } catch (e) { }
+    });
+  }
+
+  if (contactsSearchInput) {
+    contactsSearchInput.addEventListener("input", applyContactFilters);
+  }
+  if (contactsTypeFilter) {
+    contactsTypeFilter.addEventListener("change", applyContactFilters);
+  }
+  if (contactsList) {
+    contactsList.addEventListener("change", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (!target.classList.contains("contact-check")) return;
+      scheduleAutosave();
+      // update node/template UI when contact selection changes
+      try { if (typeof renderNodes === 'function') renderNodes(); } catch (e) { /* ignore */ }
+      try { updateLaunchButtonState(); } catch (e) { }
+    });
+  }
+  if (senderNameInput) {
+    senderNameInput.addEventListener("input", scheduleAutosave);
+  }
+  if (senderEmailInput) {
+    senderEmailInput.addEventListener("input", scheduleAutosave);
+  }
+
+  if (nodeCanvasCards) {
+    nodeCanvasCards.addEventListener("pointerdown", (event) => {
+      if (STRICT_AUTO_TREE_LAYOUT) return;
+      const target = event.target;
+      if (!target || !(target instanceof HTMLElement)) return;
+      if (target.closest("[data-canvas-connect-from], [data-canvas-clear-node]")) return;
+      if (connectMode.from && connectMode.type) return;
+      const card = target.closest("[data-canvas-node-id]");
+      if (!card) return;
+      event.preventDefault();
+      startCanvasDrag(card, event);
+    });
+
+    nodeCanvasCards.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!target || !(target instanceof HTMLElement)) return;
+
+      const connectBtn = target.closest("[data-canvas-connect-from]");
+      if (connectBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const fromId = String(connectBtn.getAttribute("data-canvas-connect-from") || "");
+        const edgeType = String(connectBtn.getAttribute("data-edge-type") || "next");
+        if (!fromId) return;
+        if (connectMode.from === fromId && connectMode.type === edgeType) {
+          clearConnectMode();
+          showStatus("Connection mode cancelled.");
+          renderNodes();
+          return;
+        }
+        setConnectMode(fromId, edgeType);
+        setHighlightedFromNode(fromId);
+        showStatus(`Connecting from ${nodeLabelById(fromId)} (${edgeTypeLabel(edgeType)}). Click target node. Press Esc to cancel.`);
+        renderNodes();
+        return;
+      }
+
+      const clearBtn = target.closest("[data-canvas-clear-node]");
+      if (clearBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const nodeId = String(clearBtn.getAttribute("data-canvas-clear-node") || "");
+        if (!nodeId) return;
+        removeNodeEdges(nodeId, "outgoing");
+        sanitizeConnections();
+        applyConnectionsToNodes();
+        clearConnectMode();
+        hoveredConnectTargetId = "";
+        previewPointer = null;
+        if (selectedNodeId && nodeExists(selectedNodeId)) {
+          setHighlightedFromNode(selectedNodeId);
+        }
+        showStatus("Outgoing connections cleared.");
+        renderNodes();
+        return;
+      }
+
+      const card = target.closest("[data-canvas-node-id]");
+      if (!card) return;
+      const nodeId = String(card.getAttribute("data-canvas-node-id") || "");
+      if (!nodeId) return;
+      if (Date.now() - lastDragAt < 180 && nodeId === lastDraggedNodeId) {
+        return;
+      }
+
+      if (connectMode.from && connectMode.type) {
+        if (connectToTargetNode(nodeId)) {
+          hoveredConnectTargetId = "";
+          previewPointer = null;
+        }
+        return;
+      }
+
+      setHighlightedFromNode(nodeId);
+      renderNodes();
+      scrollRowIntoView(nodeId);
+    });
+
+    nodeCanvasCards.addEventListener("pointermove", (event) => {
+      if (!connectMode.from || !connectMode.type) return;
+      const target = event.target;
+      if (!target || !(target instanceof HTMLElement)) return;
+      const card = target.closest("[data-canvas-node-id]");
+      const nodeId = card ? String(card.getAttribute("data-canvas-node-id") || "") : "";
+      const nextHovered = nodeId && nodeId !== connectMode.from ? nodeId : "";
+      if (hoveredConnectTargetId !== nextHovered) {
+        hoveredConnectTargetId = nextHovered;
+        drawAllEdges();
+      }
+    });
+
+    nodeCanvasCards.addEventListener("pointerleave", () => {
+      if (!connectMode.from || !connectMode.type) return;
+      hoveredConnectTargetId = "";
+      drawAllEdges();
+    });
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (connectMode.from && connectMode.type && nodeCanvasWrap && nodeCanvasScene) {
+      const wrapRect = nodeCanvasWrap.getBoundingClientRect();
+      const x = event.clientX - wrapRect.left + nodeCanvasWrap.scrollLeft;
+      const y = event.clientY - wrapRect.top + nodeCanvasWrap.scrollTop;
+      previewPointer = {
+        x: Math.max(0, Math.min(x, nodeCanvasScene.clientWidth || x)),
+        y: Math.max(0, Math.min(y, nodeCanvasScene.clientHeight || y)),
+      };
+      drawAllEdges();
+      return;
+    }
+    moveCanvasDrag(event);
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (connectMode.from && connectMode.type && hoveredConnectTargetId) {
+      connectToTargetNode(hoveredConnectTargetId);
+      hoveredConnectTargetId = "";
+      previewPointer = null;
+      return;
+    }
+    endCanvasDrag();
+  });
+  window.addEventListener("pointercancel", () => {
+    endCanvasDrag();
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!connectMode.from || !connectMode.type) return;
+    clearConnectMode();
+    showStatus("Connection mode cancelled.");
+    renderNodes();
+  });
+
+  if (nodeCanvasWrap) {
+    nodeCanvasWrap.addEventListener("click", (event) => {
+      if (!connectMode.from || !connectMode.type) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("[data-canvas-node-id]")) return;
+      clearConnectMode();
+      showStatus("Connection mode cancelled.");
+      renderNodes();
+    });
+  }
+
+  if (nodeTableWrap) {
+    nodeTableWrap.addEventListener("scroll", drawAllEdges);
+  }
+  if (nodeCanvasWrap) {
+    nodeCanvasWrap.addEventListener("scroll", drawAllEdges);
+  }
+  window.addEventListener("resize", drawAllEdges);
+
+  const addEmailNodeBtn = document.getElementById("add-email-node-btn");
+  const addDelayNodeBtn = document.getElementById("add-delay-node-btn");
+  const addEndNodeBtn = document.getElementById("add-end-node-btn");
+  if (addEmailNodeBtn) {
+    addEmailNodeBtn.addEventListener("click", () => {
+      nodes.push(baseNode("email"));
+      renderNodes();
+    });
+  }
+  if (addDelayNodeBtn) {
+    addDelayNodeBtn.addEventListener("click", () => {
+      nodes.push(baseNode("delay"));
+      renderNodes();
+    });
+  }
+  if (addEndNodeBtn) {
+    addEndNodeBtn.addEventListener("click", () => {
+      nodes.push(baseNode("end"));
+      renderNodes();
+    });
+  }
+
+  window.addEventListener("beforeunload", () => {
+    persistAutosaveLocal();
+  });
+
+  applyContactFilters();
+  renderNodes();
+})();
+{% endblock %}

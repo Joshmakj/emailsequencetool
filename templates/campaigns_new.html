@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Create Campaign{% endblock %}
+
+{% block page_css %}
+.new-campaign-page {
+  height: 100%;
+  overflow: auto;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 14% 0%, #fde9f5 0%, transparent 32%),
+    radial-gradient(circle at 86% 6%, #f8e7f2 0%, transparent 28%),
+    linear-gradient(180deg, #faf7fb 0%, #f5f7fc 100%);
+}
+
+.builder-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.hero-strip {
+  border: 1px solid #ead7e3;
+  border-radius: 18px;
+  padding: 18px;
+  background: linear-gradient(130deg, #8f2c69 0%, #a33f78 53%, #c06099 100%);
+  box-shadow: 0 20px 34px rgba(107, 26, 76, 0.25);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-strip::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -60px;
+  top: -80px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.hero-copy {
+  margin: 8px 0 0;
+  max-width: 740px;
+  color: rgba(255, 236, 248, 0.96);
+  font-size: 14px;
+}
+
+.hero-icons {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  animation: bob 2.6s ease-in-out infinite;
+}
+
+.hero-icon:nth-child(2) { animation-delay: .3s; }
+.hero-icon:nth-child(3) { animation-delay: .6s; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.builder-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
+}
+
+.step-rail {
+  border: 1px solid #ead7e3;
+  border-radius: 16px;
+  padding: 14px;
+  background: linear-gradient(180deg, #fff 0%, #fff7fc 100%);
+  box-shadow: 0 12px 28px rgba(66, 26, 56, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.step-tile {
+  width: 100%;
+  border: 1px solid #e8cfdd;
+  border-radius: 12px;
+  background: #fff;
+  color: #6f2e58;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+}
+
+.step-plus {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 24px;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 100%);
+  box-shadow: 0 10px 20px rgba(133, 0, 79, 0.26);
+  cursor: pointer;
+}
+
+.form-card {
+  border: 1px solid #ead7e3;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff 0%, #fff9fd 100%);
+  box-shadow: 0 12px 28px rgba(66, 26, 56, 0.09);
+  overflow: hidden;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid #f1e3ec;
+}
+
+.field-label {
+  color: #6f576c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.field-main input {
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #e9d8e3;
+  background: #fff;
+  padding: 0 12px;
+  color: #4e3550;
+}
+
+.counter {
+  color: #8f768f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.design-pick {
+  padding: 18px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 230px;
+}
+
+.design-icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  border: 1px solid #ead4e0;
+  background: linear-gradient(180deg, #fff 0%, #fdf3fa 100%);
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(180, 0, 141, 0.22); }
+  50% { box-shadow: 0 0 0 10px rgba(180, 0, 141, 0); }
+}
+
+.design-link {
+  margin-top: 10px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  background: rgba(250, 244, 248, 0.88);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid #ebd8e4;
+  padding: 12px 6px 6px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #e2ceda;
+  padding: 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-draft {
+  background: #fff;
+  color: #5f4359;
+}
+
+.btn-send {
+  border-color: #7b2f67;
+  color: #fff;
+  background: linear-gradient(140deg, #8f2c69 0%, #b44987 100%);
+  box-shadow: 0 10px 20px rgba(133, 0, 79, 0.24);
+}
+
+@media (max-width: 980px) {
+  .builder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .step-rail {
+    align-items: stretch;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="new-campaign-page">
+  <section class="builder-wrap">
+    <article class="hero-strip">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">Create New Campaign</h1>
+          <p class="hero-copy">Build a high-performing regular campaign. Use one-time sends for announcements, launches, and timely outreach. For drip logic, use Sequence Campaigns.</p>
+        </div>
+        <div class="hero-icons">
+          <span class="hero-icon"><i data-feather="mail"></i></span>
+          <span class="hero-icon"><i data-feather="send"></i></span>
+          <span class="hero-icon"><i data-feather="star"></i></span>
+        </div>
+      </div>
+    </article>
+
+    <div class="builder-grid">
+      <aside class="step-rail">
+        <div class="step-tile"><i data-feather="mail"></i>Email 1</div>
+        <button class="step-plus" type="button" title="Add email">+</button>
+      </aside>
+
+      <section class="form-card">
+        <div class="field-row">
+          <div class="field-label">Title</div>
+          <div class="field-main">
+            <input type="text" placeholder="Enter a suitable campaign title" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">Subject Line</div>
+          <div class="field-main">
+            <input type="text" maxlength="190" placeholder="Use a compelling subject line that sparks interest" />
+            <span class="counter">0/190</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">Preview Text</div>
+          <div class="field-main">
+            <input type="text" maxlength="190" placeholder="Give a quick summary of what your email includes" />
+            <span class="counter">0/190</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">From</div>
+          <div class="two-col">
+            <input type="text" value="{{ sender_name }}" />
+            <input type="email" value="{{ sender_email }}" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">Reply To</div>
+          <div class="two-col">
+            <input type="text" value="{{ sender_name }}" />
+            <input type="email" value="{{ sender_email }}" />
+          </div>
+        </div>
+
+        <div class="field-row" style="border-bottom:0;">
+          <div class="field-label">Email Design</div>
+          <div class="design-pick">
+            <div class="design-icon"><i data-feather="layout"></i></div>
+            <a class="design-link" href="{% url 'email_builder_new' %}">Design Your Email</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-draft" type="button" onclick="window.location.href='{% url 'campaigns' %}'">Save Draft</button>
+      <button class="btn btn-send" type="button" onclick="window.location.href='{% url 'email_builder_new' %}'">Send</button>
+    </div>
+  </section>
+</main>
+{% endblock %}

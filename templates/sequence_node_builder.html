@@ -1,0 +1,767 @@
+{% extends "base.html" %}
+
+{% block title %}Sequence Node Builder{% endblock %}
+
+{% block page_css %}
+.seq-node-page {
+  height: 100%;
+  overflow: auto;
+  padding: 14px;
+  background: linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+}
+
+.seq-node-shell {
+  display: grid;
+  gap: 12px;
+}
+
+.seq-head,
+.seq-card {
+  border-radius: 14px;
+  border: 1px solid #e3d6e2;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(133, 0, 79, 0.08);
+}
+
+.seq-head {
+  padding: 12px;
+}
+
+.seq-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  color: #2f1230;
+}
+
+.seq-sub {
+  margin: 6px 0 0;
+  color: #7f6780;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seq-head-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+
+.seq-input,
+.seq-select,
+.seq-textarea {
+  border: 1px solid #d6dce8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.seq-input,
+.seq-select {
+  height: 38px;
+  padding: 0 10px;
+}
+
+.seq-textarea {
+  min-height: 70px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.node-invalid .seq-input,
+.node-invalid .seq-textarea {
+  border-color: #f9c7ce;
+  background: #fff6f7;
+}
+.node-warning {
+  margin-top:6px;
+  font-size:12px;
+  color:#9f1239;
+  font-weight:700;
+}
+
+.seq-btn {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid #d6dce8;
+  background: #fff;
+  color: #3f2d46;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.seq-btn.primary {
+  border-color: #85004f;
+  background: linear-gradient(145deg, #9e005f 0%, #760044 100%);
+  color: #fff;
+}
+
+/* allow using a `normal` class to render these add-node buttons as standard buttons */
+#add-email-node-btn.normal,
+#add-delay-node-btn.normal {
+  border-color: #d6dce8;
+  background: #fff;
+  color: #3f2d46;
+}
+#add-email-node-btn.normal:hover,
+#add-delay-node-btn.normal:hover {
+  filter: none;
+  background: #f7f8fc;
+}
+
+.seq-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.seq-card {
+  padding: 12px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #2c1a34;
+}
+
+.contacts-list {
+  max-height: 520px;
+  overflow: auto;
+  border: 1px solid #e4e8f1;
+  border-radius: 10px;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 13px;
+}
+
+.contact-row:last-child {
+  border-bottom: none;
+}
+
+.contact-name {
+  font-weight: 700;
+  color: #243042;
+}
+
+.contact-email {
+  color: #667085;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 8px 8px 8px 0;
+}
+
+.node-table-wrap {
+  overflow: auto;
+  border: 1px solid #dbe1ec;
+  border-radius: 10px;
+  min-height: 200px;
+}
+
+.node-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+}
+
+.node-table th {
+  height: 40px;
+  text-align: left;
+  padding: 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: #223146;
+  background: linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+  border-bottom: 1px solid #dce2ee;
+}
+
+.node-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #edf1f7;
+  vertical-align: top;
+}
+
+.node-mini {
+  width: 140px;
+}
+
+.status-msg {
+  margin-top: 8px;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  display: none;
+}
+
+.status-msg.ok {
+  display: block;
+  border: 1px solid #b8e7ca;
+  background: #eafaf1;
+  color: #1f6a43;
+}
+
+.status-msg.err {
+  display: block;
+  border: 1px solid #f9c7ce;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+@media (max-width: 1080px) {
+  .seq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .seq-head-grid {
+    grid-template-columns: 1fr;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="seq-node-page">
+  <section class="seq-node-shell">
+    <header class="seq-head">
+      <h1 class="seq-title">Sequence Node Branch Builder</h1>
+      <p class="seq-sub">This is your sequence flow page: build node branches with Email and Delay nodes.</p>
+      <div class="seq-head-grid">
+        <input id="sender-name" class="seq-input" type="text" placeholder="Sender name" value="{{ sender_name|default:'Falayn Team' }}">
+        <input id="sender-email" class="seq-input" type="email" placeholder="Sender email" value="{{ sender_email|default:'' }}">
+        <button id="save-graph-btn" class="seq-btn" type="button">Save Draft</button>
+        <button id="launch-graph-btn" class="seq-btn primary" type="button">Launch Sequence</button>
+      </div>
+      <div id="seq-status-msg" class="status-msg"></div>
+    </header>
+
+    <section class="seq-layout">
+      <article class="seq-card">
+        <h2 class="section-title">Recipients</h2>
+        <div style="margin-bottom:8px;">
+          <button id="select-all-contacts-btn" class="seq-btn" type="button">Select All</button>
+          <button id="clear-all-contacts-btn" class="seq-btn" type="button">Clear</button>
+          <button id="save-contacts-btn" class="seq-btn" type="button">Save</button>
+        </div>
+        <div class="contacts-list" id="contacts-list">
+          {% for contact in contacts %}
+          <label class="contact-row">
+            <input class="contact-check" type="checkbox" value="{{ contact.id }}">
+            <span class="contact-name">{{ contact.first_name }} {{ contact.last_name|default:'' }}</span>
+            <span class="contact-email">{{ contact.email }}</span>
+          </label>
+          {% empty %}
+          <div class="contact-row">No contacts found.</div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="seq-card">
+          <!-- <h2 class="section-title">Flow Nodes</h2> -->
+        <div class="node-tools">
+          <button id="add-email-node-btn" class="seq-btn normal" type="button">+ Email Node</button>
+          <button id="add-delay-node-btn" class="seq-btn normal" type="button">+ Delay Node</button>
+          <label>
+            <span style="font-size:12px;font-weight:700;color:#475467;">Start Node</span>
+            <select id="start-node-select" class="seq-select"></select>
+          </label>
+        </div>
+        <div class="node-table-wrap">
+          <table class="node-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Config</th>
+                <th>Next</th>
+                <th>True</th>
+                <th>False</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="nodes-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>
+{{ campaign_prefill|json_script:"sequence-prefill-data" }}
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const saveBtn = document.getElementById("save-graph-btn");
+  const launchBtn = document.getElementById("launch-graph-btn");
+  const saveGraphUrl = "{% url 'save_sequence_graph' %}";
+  const launchGraphUrl = "{% url 'launch_sequence_graph' %}";
+  const senderNameInput = document.getElementById("sender-name");
+  const senderEmailInput = document.getElementById("sender-email");
+  const statusMsg = document.getElementById("seq-status-msg");
+  const contactsList = document.getElementById("contacts-list");
+  const selectAllContactsBtn = document.getElementById("select-all-contacts-btn");
+  const clearAllContactsBtn = document.getElementById("clear-all-contacts-btn");
+  const saveContactsBtn = document.getElementById("save-contacts-btn");
+  const startNodeSelect = document.getElementById("start-node-select");
+  const tbody = document.getElementById("nodes-tbody");
+
+  const prefillNode = document.getElementById("sequence-prefill-data");
+  const sequenceGraphSelectedKey = "falayn_sequence_graph_selected_v1";
+  let prefill = null;
+  try {
+    prefill = prefillNode ? JSON.parse(prefillNode.textContent || "null") : null;
+  } catch (_error) {
+    prefill = null;
+  }
+
+  let campaignId = prefill && prefill.id ? Number(prefill.id) : null;
+
+  const uuid = () => {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = Math.random() * 16 | 0;
+      const v = c === "x" ? r : ((r & 0x3) | 0x8);
+      return v.toString(16);
+    });
+  };
+
+  const baseNode = (type) => ({
+    id: uuid(),
+    name: "",
+    type,
+    subject: "",
+    body_html: "",
+    delay_value: 1,
+    delay_unit: "days",
+    condition_type: "always",
+    next: "",
+    true: "",
+    false: "",
+  });
+
+  const normalizeNode = (raw) => ({
+    id: String(raw.id || uuid()),
+    name: String(raw.name || ""),
+    type: String(raw.type || "email"),
+    subject: String(raw.subject || ""),
+    body_html: String(raw.body_html || ""),
+    delay_value: Number(raw.delay_value || raw.delay_days || 1) || 1,
+    delay_unit: String(raw.delay_unit || "days"),
+    condition_type: String(raw.condition_type || "always"),
+    next: String(raw.next || ""),
+    true: String(raw.true || ""),
+    false: String(raw.false || ""),
+  });
+
+  let nodes = (prefill && Array.isArray(prefill.nodes) && prefill.nodes.length)
+    ? prefill.nodes.map(normalizeNode)
+    : [baseNode("email")];
+  let startNodeId = String((prefill && prefill.start_node) || (nodes[0] && nodes[0].id) || "");
+
+  if (prefill && prefill.sender_name && senderNameInput) senderNameInput.value = String(prefill.sender_name);
+  if (prefill && prefill.sender_email && senderEmailInput) senderEmailInput.value = String(prefill.sender_email);
+
+  const currentSelectedContactsKey = () => `${sequenceGraphSelectedKey}:${campaignId ? String(campaignId) : "new"}`;
+  const applySelectedContactIds = (ids) => {
+    if (!contactsList) return;
+    const selected = new Set((Array.isArray(ids) ? ids : []).map((x) => String(x)));
+    contactsList.querySelectorAll(".contact-check").forEach((check) => {
+      check.checked = selected.has(String(check.value));
+    });
+  };
+  const persistSelectedContactIds = () => {
+    try {
+      if (!contactsList) return;
+      localStorage.setItem(currentSelectedContactsKey(), JSON.stringify({ ids: getSelectedContactIds().map((id) => String(id)), at: new Date().toISOString() }));
+    } catch (_error) {
+      // Ignore storage failures.
+    }
+  };
+  const restoreSelectedContactIds = () => {
+    const keys = [currentSelectedContactsKey()];
+    if (campaignId) {
+      keys.push(`${sequenceGraphSelectedKey}:new`);
+    }
+    for (const key of keys) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.ids)) {
+          applySelectedContactIds(parsed.ids);
+          return true;
+        }
+      } catch (_error) {
+        // Ignore malformed saved recipient state.
+      }
+    }
+    return false;
+  };
+
+  const selectedIds = new Set(((prefill && prefill.selected_ids) || []).map((x) => String(x)));
+  if (contactsList && selectedIds.size) {
+    applySelectedContactIds(Array.from(selectedIds));
+  } else {
+    restoreSelectedContactIds();
+  }
+
+  const showStatus = (message, isError = false) => {
+    if (!statusMsg) return;
+    statusMsg.className = `status-msg ${isError ? "err" : "ok"}`;
+    statusMsg.textContent = message;
+  };
+
+  const nodeOptionsHtml = (selected = "") => {
+    const options = ["<option value=''>End</option>"];
+    nodes.forEach((n, idx) => {
+      const label = `Node ${idx + 1} (${n.type})`;
+      options.push(`<option value="${n.id}" ${selected === n.id ? "selected" : ""}>${label}</option>`);
+    });
+    return options.join("");
+  };
+
+  const renderStartNode = () => {
+    if (!startNodeSelect) return;
+    startNodeSelect.innerHTML = nodes.map((n, idx) => {
+      const label = `Node ${idx + 1} (${n.type})`;
+      return `<option value="${n.id}" ${startNodeId === n.id ? "selected" : ""}>${label}</option>`;
+    }).join("");
+    if (!startNodeId && nodes.length) {
+      startNodeId = nodes[0].id;
+      startNodeSelect.value = startNodeId;
+    }
+  };
+
+  const renderNodes = () => {
+    if (!tbody) return;
+    const hasConditionNodes = nodes.some((item) => item.type === "condition");
+    tbody.innerHTML = nodes.map((n, idx) => {
+      const name = n.name || `Node ${idx + 1}`;
+      const typeSelect = `
+        <select class="seq-select node-field" data-node-id="${n.id}" data-key="type">
+          <option value="email" ${n.type === "email" ? "selected" : ""}>Email</option>
+          <option value="delay" ${n.type === "delay" ? "selected" : ""}>Delay</option>
+          ${hasConditionNodes ? `<option value="condition" ${n.type === "condition" ? "selected" : ""}>Condition</option>` : ""}
+        </select>
+      `;
+      let config = "";
+      if (n.type === "email") {
+        config =
+          `<input class="seq-input node-field" data-node-id="${n.id}" data-key="subject" placeholder="Subject" value="${(n.subject || "").replaceAll('"', "&quot;")}">`
+          + `<textarea class="seq-textarea node-field" data-node-id="${n.id}" data-key="body_html" placeholder="Email body html/text">${n.body_html || ""}</textarea>`;
+      } else if (n.type === "delay") {
+        config =
+          `<input class="seq-input node-field node-mini" data-node-id="${n.id}" data-key="delay_value" type="number" min="1" value="${Number(n.delay_value || 1)}">`
+          + `<select class="seq-select node-field node-mini" data-node-id="${n.id}" data-key="delay_unit">`
+          + `<option value="minutes" ${n.delay_unit === "minutes" ? "selected" : ""}>Minutes</option>`
+          + `<option value="hours" ${n.delay_unit === "hours" ? "selected" : ""}>Hours</option>`
+          + `<option value="days" ${n.delay_unit === "days" ? "selected" : ""}>Days</option>`
+          + `<option value="months" ${n.delay_unit === "months" ? "selected" : ""}>Months</option>`
+          + `</select>`;
+      } else {
+        config =
+          `<select class="seq-select node-field" data-node-id="${n.id}" data-key="condition_type">`
+          + `<option value="always" ${n.condition_type === "always" ? "selected" : ""}>Always</option>`
+          + `<option value="opened" ${n.condition_type === "opened" ? "selected" : ""}>Opened</option>`
+          + `<option value="not_opened" ${n.condition_type === "not_opened" ? "selected" : ""}>Not Opened</option>`
+          + `<option value="clicked" ${n.condition_type === "clicked" ? "selected" : ""}>Clicked</option>`
+          + `<option value="not_clicked" ${n.condition_type === "not_clicked" ? "selected" : ""}>Not Clicked</option>`
+          + `<option value="replied" ${n.condition_type === "replied" ? "selected" : ""}>Replied</option>`
+          + `<option value="applied" ${n.condition_type === "applied" ? "selected" : ""}>Applied</option>`
+          + `</select>`;
+      }
+
+      const isInvalid = n.type === "email" && (!(n.subject || "").trim() || !(n.body_html || "").trim());
+      return `
+        <tr class="${isInvalid ? 'node-invalid' : ''}" data-row-node-id="${n.id}">
+          <td><input class="seq-input node-field" data-node-id="${n.id}" data-key="name" value="${(name || "").replaceAll('"', "&quot;")}"></td>
+          <td>${typeSelect}</td>
+          <td>${config}${isInvalid ? '<div class="node-warning">Missing subject or email body</div>' : ''}</td>
+          <td>${n.type === "condition" ? "-" : `<select class="seq-select node-field" data-node-id="${n.id}" data-key="next">${nodeOptionsHtml(n.next)}</select>`}</td>
+          <td>${n.type === "condition" ? `<select class="seq-select node-field" data-node-id="${n.id}" data-key="true">${nodeOptionsHtml(n.true)}</select>` : "-"}</td>
+          <td>${n.type === "condition" ? `<select class="seq-select node-field" data-node-id="${n.id}" data-key="false">${nodeOptionsHtml(n.false)}</select>` : "-"}</td>
+          <td><button class="seq-btn delete-node-btn" type="button" data-node-id="${n.id}">Delete</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    renderStartNode();
+
+    tbody.querySelectorAll(".node-field").forEach((field) => {
+      field.addEventListener("change", () => {
+        const nodeId = String(field.getAttribute("data-node-id") || "");
+        const key = String(field.getAttribute("data-key") || "");
+        const node = nodes.find((item) => item.id === nodeId);
+        if (!node || !key) return;
+        node[key] = field.value;
+        if (key === "type") {
+          if (node.type === "email") {
+            node.next = node.next || "";
+          } else if (node.type === "delay") {
+            node.delay_value = Math.max(1, Number(node.delay_value || 1));
+            node.delay_unit = node.delay_unit || "days";
+            node.next = node.next || "";
+          } else if (node.type === "condition") {
+            node.condition_type = node.condition_type || "always";
+            node.true = node.true || "";
+            node.false = node.false || "";
+            node.next = "";
+          }
+          renderNodes();
+        }
+      });
+    });
+
+    tbody.querySelectorAll(".delete-node-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nodeId = String(btn.getAttribute("data-node-id") || "");
+        if (nodes.length <= 1) {
+          showStatus("At least one node is required.", true);
+          return;
+        }
+        nodes = nodes.filter((item) => item.id !== nodeId);
+        nodes.forEach((node) => {
+          if (node.next === nodeId) node.next = "";
+          if (node.true === nodeId) node.true = "";
+          if (node.false === nodeId) node.false = "";
+        });
+        if (startNodeId === nodeId) {
+          startNodeId = nodes[0] ? nodes[0].id : "";
+        }
+        renderNodes();
+      });
+    });
+    try { if (typeof updateNodeButtonsState === 'function') updateNodeButtonsState(); } catch (e) {}
+    try { if (typeof updateLaunchButtonState === 'function') updateLaunchButtonState(); } catch (e) {}
+  };
+
+  if (startNodeSelect) {
+    startNodeSelect.addEventListener("change", () => {
+      startNodeId = String(startNodeSelect.value || "");
+    });
+  }
+
+  const getSelectedContactIds = () => {
+    if (!contactsList) return [];
+    return Array.from(contactsList.querySelectorAll(".contact-check:checked"))
+      .map((item) => Number(item.value))
+      .filter((value) => Number.isInteger(value));
+  };
+
+  const allEmailNodesHaveContent = () => {
+    return nodes.every((n) => {
+      if (n.type !== "email") return true;
+      const subject = String(n.subject || "").trim();
+      const body = String(n.body_html || "").trim();
+      return subject.length > 0 && body.length > 0;
+    });
+  };
+
+  const updateLaunchButtonState = () => {
+    if (!launchBtn) return;
+    const hasContacts = getSelectedContactIds().length > 0;
+    const emailReady = allEmailNodesHaveContent();
+    const enabled = hasContacts && emailReady;
+    launchBtn.disabled = !enabled;
+    launchBtn.classList.toggle('disabled', !enabled);
+  };
+
+  const getCsrfToken = () => {
+    const name = "csrftoken=";
+    const decodedCookie = decodeURIComponent(document.cookie || "");
+    const parts = decodedCookie.split(";");
+    for (let i = 0; i < parts.length; i += 1) {
+      const c = parts[i].trim();
+      if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
+    }
+    return "";
+  };
+
+  const buildPayload = (options = {}) => {
+    const allowCreate = Boolean(options.allowCreate);
+    const contactIds = getSelectedContactIds();
+    return {
+      campaign_id: campaignId || undefined,
+      allow_create: allowCreate,
+      select_mode: contactIds.length ? "selected" : "all",
+      contact_ids: contactIds,
+      template_key: "sequence_builder_graph",
+      sender_name: (senderNameInput ? senderNameInput.value : "").trim() || "Falayn Team",
+      sender_email: (senderEmailInput ? senderEmailInput.value : "").trim(),
+      schedule_type: "now",
+      daily_limit: 120,
+      include_unsubscribe: true,
+      preferred_send_hour: 10,
+      preferred_send_minute: 0,
+      start_node: startNodeId || (nodes[0] ? nodes[0].id : ""),
+      nodes: nodes.map((n) => ({
+        id: n.id,
+        type: n.type,
+        name: n.name || "",
+        next: n.type === "condition" ? "" : (n.next || ""),
+        true: n.type === "condition" ? (n.true || "") : "",
+        false: n.type === "condition" ? (n.false || "") : "",
+        subject: n.type === "email" ? (n.subject || "") : "",
+        body_html: n.type === "email" ? (n.body_html || "") : "",
+        delay_value: n.type === "delay" ? Math.max(1, Number(n.delay_value || 1)) : 0,
+        delay_unit: n.type === "delay" ? (n.delay_unit || "days") : "days",
+        condition_type: n.type === "condition" ? (n.condition_type || "always") : "always",
+      })),
+    };
+  };
+
+  const postGraph = async (url, options = {}) => {
+    const payload = buildPayload(options);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCsrfToken(),
+      },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || "Request failed.");
+    }
+    if (result.campaign_id) campaignId = Number(result.campaign_id);
+    persistSelectedContactIds();
+    return result;
+  };
+
+  const saveContacts = async () => {
+    const result = await postGraph(saveGraphUrl, { allowCreate: true });
+    showStatus(result.message || "Contacts saved for this sequence.");
+    return result;
+  };
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      try {
+        const result = await postGraph(saveGraphUrl, { allowCreate: true });
+        showStatus(result.message || "Sequence graph saved.");
+      } catch (error) {
+        showStatus(error.message || "Unable to save graph.", true);
+      }
+    });
+  }
+
+  if (saveContactsBtn) {
+    saveContactsBtn.addEventListener("click", async () => {
+      try {
+        await saveContacts();
+      } catch (error) {
+        showStatus(error.message || "Unable to save contacts.", true);
+      }
+    });
+  }
+
+  if (launchBtn) {
+    launchBtn.addEventListener("click", async () => {
+      // Client-side guard: require contacts and email node content before launching
+      try {
+        const contactIds = getSelectedContactIds();
+        if (!contactIds.length) {
+          showStatus('Select at least one contact before launching.', true);
+          return;
+        }
+        if (!allEmailNodesHaveContent()) {
+          showStatus('Every email node must include a subject and an email body.', true);
+          return;
+        }
+      } catch (e) {
+        // fallthrough to server validation
+      }
+      try {
+        await postGraph(saveGraphUrl, { allowCreate: true });
+        const result = await postGraph(launchGraphUrl, { allowCreate: true });
+        if (result.tick_error) {
+          showStatus(result.tick_error, true);
+        }
+        showStatus(result.message || "Sequence launched.");
+      } catch (error) {
+        showStatus(error.message || "Unable to launch sequence.", true);
+      }
+    });
+  }
+
+  if (selectAllContactsBtn && contactsList) {
+    selectAllContactsBtn.addEventListener("click", () => {
+      contactsList.querySelectorAll(".contact-check").forEach((item) => { item.checked = true; });
+      persistSelectedContactIds();
+      try { updateNodeButtonsState(); } catch (e) { }
+      try { updateLaunchButtonState(); } catch (e) { }
+    });
+  }
+
+  if (clearAllContactsBtn && contactsList) {
+    clearAllContactsBtn.addEventListener("click", () => {
+      contactsList.querySelectorAll(".contact-check").forEach((item) => { item.checked = false; });
+      persistSelectedContactIds();
+      try { updateNodeButtonsState(); } catch (e) { }
+      try { updateLaunchButtonState(); } catch (e) { }
+    });
+  }
+
+  // Node add buttons - enable only when at least one contact is selected
+  const addEmailBtn = document.getElementById("add-email-node-btn");
+  const addDelayBtn = document.getElementById("add-delay-node-btn");
+
+  const updateNodeButtonsState = () => {
+    const hasContacts = getSelectedContactIds().length > 0;
+    [addEmailBtn, addDelayBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.disabled = !hasContacts;
+      btn.classList.toggle("disabled", !hasContacts);
+    });
+  };
+
+  if (contactsList) {
+    contactsList.querySelectorAll('.contact-check').forEach((ch) => ch.addEventListener('change', () => {
+      updateNodeButtonsState();
+      updateLaunchButtonState();
+      persistSelectedContactIds();
+    }));
+  }
+
+  if (selectAllContactsBtn) selectAllContactsBtn.addEventListener('click', updateNodeButtonsState);
+  if (clearAllContactsBtn) clearAllContactsBtn.addEventListener('click', updateNodeButtonsState);
+
+  document.getElementById("add-email-node-btn").addEventListener("click", () => {
+    nodes.push(baseNode("email"));
+    renderNodes();
+  });
+  document.getElementById("add-delay-node-btn").addEventListener("click", () => {
+    nodes.push(baseNode("delay"));
+    renderNodes();
+  });
+
+  renderNodes();
+  // initialize add-node button state based on current contact selection
+  try { if (typeof updateNodeButtonsState === 'function') updateNodeButtonsState(); } catch (e) { /* ignore */ }
+  try { if (typeof updateLaunchButtonState === 'function') updateLaunchButtonState(); } catch (e) { /* ignore */ }
+})();
+{% endblock %}

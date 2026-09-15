@@ -1,0 +1,4 @@
+first name,last name,email,phone,company,title,type
+Riya,Sen,riya@csv-falayn.test,+91 9000000001,Falayn,Engineer,jobseeker
+Dev,Kapoor,dev@csv-falayn.test,+91 9000000002,Falayn,Manager,recruiter
+Broken,Row,invalid-email,,,,jobseeker

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketing Email</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand: #85004f;
+      --brand-dark: #69003f;
+      --brand-mid: #b4008d;
+      --brand-soft: #d86bc4;
+      --ink: #2e1030;
+      --muted: #8a6e88;
+      --line: #efdeea;
+      --surface: #ffffff;
+      --panel-bg: #fff9fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #ffe9f7 0%, #f9f4f8 35%, #f5f7fb 75%),
+        linear-gradient(180deg, #f8f4f9 0%, #f4f7fb 100%);
+    }
+
+    .app-shell {
+      height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      border: 1px solid #ead9e5;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(61, 22, 52, 0.12);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 74px;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 50%, var(--brand-soft) 100%);
+      box-shadow: 0 8px 18px rgba(133, 0, 79, 0.26);
+      margin-bottom: 8px;
+    }
+
+    .side-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: #6a4a67;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .side-icon:hover {
+      background: #faf2f7;
+      border-color: #efdce7;
+      color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .side-icon.active {
+      background: #f7e9f2;
+      color: var(--brand);
+      border-color: #eccfe0;
+      box-shadow: 0 6px 14px rgba(133, 0, 79, 0.12);
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .search-pill {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid #ecd8e5;
+      background: #fcf5fa;
+      padding: 10px 14px;
+    }
+
+    .search-pill input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .search-pill input::placeholder {
+      color: #b48da6;
+    }
+
+    .add-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-dark) 100%);
+      box-shadow: 0 8px 18px rgba(133, 0, 79, 0.24);
+      transition: transform 0.2s ease;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #70496f;
+      font-size: 14px;
+    }
+
+    .nav-chip {
+      border: 1px solid #ead6e2;
+      background: #fbf4f9;
+      color: var(--brand);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: #ebd8e4;
+      background: #faf2f7;
+      color: var(--brand);
+    }
+
+    .main {
+      padding: 28px;
+      background: linear-gradient(180deg, #fffdfd 0%, #fdf9fc 100%);
+      overflow: auto;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 280px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      gap: 28px;
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-soft) 100%);
+      box-shadow: 0 26px 52px rgba(133, 0, 79, 0.26);
+      color: #ffffff;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 40%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      z-index: 2;
+      max-width: 64%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-brand-dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 18px;
+    }
+
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 3.25vw, 56px);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      max-width: 900px;
+    }
+
+    .hero-text {
+      font-size: clamp(15px, 1.2vw, 21px);
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 840px;
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      width: min(33%, 360px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      max-width: 300px;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 20px rgba(75, 0, 46, 0.35));
+    }
+
+    .hero-badge {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge-mail { top: 14px; right: 8px; }
+    .badge-chart { bottom: 20px; left: 8px; }
+    .badge-rocket { top: 88px; left: -12px; }
+
+    .section-head {
+      margin: 28px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-note {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .section-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    .section-link:hover {
+      text-decoration: underline;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .template-card {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #eddde7;
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(57, 28, 50, 0.08);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 418px;
+    }
+
+    .template-card:hover {
+      transform: translateY(-5px);
+      border-color: #e8c3d8;
+      box-shadow: 0 22px 40px rgba(133, 0, 79, 0.14);
+    }
+
+    .card-media {
+      height: 214px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #fff6fb 0%, #fff 54%);
+      border-bottom: 1px solid #f2e6ee;
+    }
+
+    .card-media img {
+      width: 104px;
+      transition: transform 0.25s ease;
+      opacity: 0.95;
+    }
+
+    .template-card:hover .card-media img {
+      transform: scale(1.06);
+    }
+
+    .card-content {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #ebd7e3;
+      background: #fcf5fa;
+      color: var(--brand);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+    }
+
+    .card-menu {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #ecd9e4;
+      background: #fff;
+      color: #7b6178;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .card-menu:hover {
+      color: var(--brand);
+      border-color: #dfbcd0;
+      background: #fdf6fa;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #32162f;
+    }
+
+    .card-copy {
+      margin: 0;
+      color: #72596e;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .card-meta {
+      margin: 0;
+      font-size: 12px;
+      color: #997f95;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .card-btn {
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-mid) 58%, var(--brand-soft) 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(133, 0, 79, 0.24);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 24px rgba(133, 0, 79, 0.24);
+    }
+
+    .card-btn-secondary {
+      border: 1px solid #e9c7da;
+      border-radius: 11px;
+      background: #fff3fb;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .card-btn-secondary:hover {
+      border-color: #dcaac8;
+      color: #ffffff;
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-dark) 100%);
+    }
+
+    .sub-link {
+      margin-top: 20px;
+      display: inline-block;
+      font-size: 14px;
+      color: var(--brand);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .sub-link:hover {
+      text-decoration: underline;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .placeholder-view {
+      border: 1px dashed #e8d1df;
+      border-radius: 18px;
+      background: #fff8fc;
+      color: #72596e;
+      padding: 28px;
+    }
+
+    .placeholder-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #3a1936;
+    }
+
+    @media (max-width: 1200px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app-shell {
+        margin: 0;
+        height: 100vh;
+      }
+
+      .topbar {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .hero-card {
+        padding: 22px;
+        min-height: auto;
+        flex-direction: column;
+      }
+
+      .hero-copy {
+        max-width: 100%;
+      }
+
+      .hero-visual {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .hero-visual img {
+        max-width: 190px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-mark">&#10022;</div>
+
+      <div class="side-icon active" data-view="home" data-label="Home"><i data-feather="home"></i></div>
+      <div class="side-icon" data-view="bookmark" data-label="Bookmarks"><i data-feather="bookmark"></i></div>
+      <div class="side-icon" data-view="mail" data-label="Mail"><i data-feather="mail"></i></div>
+      <div class="side-icon" data-view="send" data-label="Send"><i data-feather="send"></i></div>
+      <div class="side-icon" data-view="files" data-label="Files"><i data-feather="file-text"></i></div>
+      <div class="side-icon" data-view="orders" data-label="Orders"><i data-feather="shopping-cart"></i></div>
+      <div class="side-icon" data-view="billing" data-label="Billing"><i data-feather="credit-card"></i></div>
+      <div class="side-icon" data-view="contacts" data-label="Contacts"><i data-feather="users"></i></div>
+      <div class="side-icon" data-view="data" data-label="Data"><i data-feather="database"></i></div>
+      <div class="side-icon" data-view="analytics" data-label="Analytics"><i data-feather="bar-chart-2"></i></div>
+
+      <div class="side-icon" style="margin-top:auto;"><i data-feather="chevron-down"></i></div>
+    </aside>
+
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <header class="topbar">
+        <div class="search-wrap">
+          <div class="search-pill">
+            <input type="text" placeholder="Find or Ask" />
+          </div>
+          <button class="add-btn" aria-label="add">+</button>
+        </div>
+
+        <div class="top-actions">
+          <span class="nav-chip">Upgrade</span>
+          <div class="icon-btn"><i data-feather="phone"></i></div>
+          <div class="icon-btn"><i data-feather="help-circle"></i></div>
+          <div class="icon-btn"><i data-feather="settings"></i></div>
+          <div class="icon-btn" style="position:relative;">
+            <i data-feather="bell"></i>
+            <span style="position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;padding:1px 4px;border-radius:999px;">1</span>
+          </div>
+          <span>Assistant</span>
+          <span>Falayn &#9662;</span>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="home-view" class="view active">
+        <section class="hero-card">
+          <div class="hero-copy">
+            <div class="hero-brand">
+              <div class="hero-brand-dot">&#10022;</div>
+              <div>
+                <p style="margin:0;font-size:33px;font-weight:800;line-height:1;letter-spacing:-0.02em;">Falayn</p>
+                <p class="hero-subtitle">Email Sequencing Tool</p>
+              </div>
+            </div>
+
+            <div>
+              <h1 class="hero-title">Follow-up Email Sequencing Dashboard</h1>
+              <p class="hero-text">Automate personalized follow-up sequences, boost reply rates, and nurture leads with smart email automation.</p>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <span class="hero-badge badge-mail">&#9993;</span>
+            <span class="hero-badge badge-chart">&#9681;</span>
+            <span class="hero-badge badge-rocket">&#10148;</span>
+            <img src="./aut-Photoroom.png" alt="Assistant robot illustration" />
+          </div>
+        </section>
+
+        <div class="section-head">
+          <p class="section-note">Choose a recommended template to get started &#9432;</p>
+          <a href="#" class="section-link">View all templates</a>
+        </div>
+
+        <section class="cards">
+          <article class="template-card">
+            <div class="card-media">
+              <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="Simple template" />
+            </div>
+            <div class="card-content">
+              <div>
+                <div class="card-top">
+                  <span class="card-badge">Quick Start</span>
+                  <button class="card-menu" aria-label="more options"><i data-feather="more-horizontal"></i></button>
+                </div>
+                <h3 class="card-title">Simple</h3>
+                <p class="card-copy">Start with a simple template with minimal formatting to your email.</p>
+                <p class="card-meta">Avg setup: 2 min • Best for first campaigns</p>
+              </div>
+              <div class="card-actions">
+                <button class="card-btn">Use template</button>
+                <button class="card-btn-secondary">Preview</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="template-card">
+            <div class="card-media">
+              <img src="https://cdn-icons-png.flaticon.com/512/561/561127.png" alt="Newsletter template" style="width:92px;" />
+            </div>
+            <div class="card-content">
+              <div>
+                <div class="card-top">
+                  <span class="card-badge">Most Used</span>
+                  <button class="card-menu" aria-label="more options"><i data-feather="more-horizontal"></i></button>
+                </div>
+                <h3 class="card-title">Newsletter</h3>
+                <p class="card-copy">Keep contacts engaged with your brand by sharing content that you both care about.</p>
+                <p class="card-meta">Avg setup: 5 min • Recurring updates</p>
+              </div>
+              <div class="card-actions">
+                <button class="card-btn">Use template</button>
+                <button class="card-btn-secondary">Preview</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="template-card">
+            <div class="card-media">
+              <img src="https://cdn-icons-png.flaticon.com/512/891/891419.png" alt="Promotion template" style="width:92px;" />
+            </div>
+            <div class="card-content">
+              <div>
+                <div class="card-top">
+                  <span class="card-badge">High Conversion</span>
+                  <button class="card-menu" aria-label="more options"><i data-feather="more-horizontal"></i></button>
+                </div>
+                <h3 class="card-title">Promotion</h3>
+                <p class="card-copy">Sell your products or services and promote your latest deals.</p>
+                <p class="card-meta">Avg setup: 4 min • Launches and offers</p>
+              </div>
+              <div class="card-actions">
+                <button class="card-btn">Use template</button>
+                <button class="card-btn-secondary">Preview</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <a href="#" class="sub-link">Or start from scratch</a>
+        </div>
+
+        <div id="placeholder-view" class="view">
+          <section class="placeholder-view">
+            <h2 id="placeholder-title" class="placeholder-title">Coming Soon</h2>
+            <p id="placeholder-copy">This section is not configured yet. Click the Home icon to return to the home page.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    feather.replace({ width: 18, height: 18, strokeWidth: 1.9 });
+
+    const sidebarItems = document.querySelectorAll(".side-icon[data-view]");
+    const homeView = document.getElementById("home-view");
+    const placeholderView = document.getElementById("placeholder-view");
+    const placeholderTitle = document.getElementById("placeholder-title");
+    const placeholderCopy = document.getElementById("placeholder-copy");
+
+    function showView(viewName, label) {
+      if (viewName === "contacts") {
+        window.location.href = "./contact.html";
+        return;
+      }
+
+      const isHome = viewName === "home";
+      homeView.classList.toggle("active", isHome);
+      placeholderView.classList.toggle("active", !isHome);
+
+      if (!isHome) {
+        placeholderTitle.textContent = label;
+        placeholderCopy.textContent = `${label} page is coming soon. Click the Home icon to return to the home page.`;
+      }
+    }
+
+    sidebarItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        sidebarItems.forEach((entry) => entry.classList.remove("active"));
+        item.classList.add("active");
+        showView(item.dataset.view, item.dataset.label || "Section");
+      });
+    });
+
+    showView("home", "Home");
+  </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Falayn | Import Contacts</title>
+  <link rel="icon" type="image/png" href="{% static 'images/falayn-logo.png' %}" />
+  <link rel="shortcut icon" type="image/png" href="{% static 'images/falayn-logo.png' %}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/falayn-logo.png' %}" />
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/falayn-logo.png' %}" />
+  <link rel="apple-touch-icon" href="{% static 'images/falayn-logo.png' %}" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            magenta: {
+              500: '#d1008f',
+              600: '#b00078',
+              700: '#8a005e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 10px;
+      padding: 0.85rem 1.4rem;
+      background: linear-gradient(145deg, #85004f 0%, #69003f 62%, #4f042f 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(133, 0, 79, 0.24);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .brand-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(133, 0, 79, 0.28);
+    }
+
+    .brand-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 8px 18px rgba(133, 0, 79, 0.16);
+    }
+
+    .brand-btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #c8d0df;
+      border-radius: 10px;
+      padding: 0.85rem 1.4rem;
+      background: #fff;
+      color: #1f2937;
+      font-weight: 700;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .brand-btn-soft:hover {
+      background: #fff7fc;
+      border-color: #dfbfd2;
+      transform: translateY(-1px);
+    }
+
+    .brand-select {
+      border: 1px solid #c8d0df;
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      background: #fff;
+      color: #1f2937;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .brand-select:focus {
+      border-color: #85004f;
+      box-shadow: 0 0 0 3px rgba(133, 0, 79, 0.12);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center font-sans">
+  <div class="w-full max-w-5xl px-4 py-8">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-800 mb-3">Import Contacts</h1>
+      <p class="text-gray-500 text-lg">Upload your contact file and manage your audience easily</p>
+    </div>
+
+    <div class="bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl rounded-2xl p-8 md:p-10">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div class="flex flex-col items-center text-center">
+          <div class="bg-magenta-500/10 p-6 rounded-full mb-6 shadow-inner">
+            <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" class="w-24 h-24" alt="Import icon" />
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-3">Simple Contact Import</h2>
+          <p class="text-gray-500 text-sm max-w-xs">Quickly upload CSV or Excel files and keep your contact list up to date.</p>
+        </div>
+
+        <div>
+          <div class="mb-5">
+            <label for="importType" class="block text-sm font-semibold text-gray-700 mb-2">Select Contact Type</label>
+            <select id="importType" class="w-full brand-select text-sm">
+              <option value="jobseeker">All Jobseekers</option>
+              <option value="recruiter">All Recruiters</option>
+              <option value="auto">Auto-detect from company (fallback)</option>
+            </select>
+            <p class="text-xs text-gray-500 mt-2">If your CSV has a Type column, it will override this selection row-by-row.</p>
+          </div>
+
+          <div class="space-y-3 mb-6">
+            <div class="flex items-center gap-3 text-gray-600">
+              <span class="w-2 h-2 bg-magenta-500 rounded-full"></span>
+              Add and update contacts instantly
+            </div>
+            <div class="flex items-center gap-3 text-gray-600">
+              <span class="w-2 h-2 bg-magenta-500 rounded-full"></span>
+              Supports CSV and Excel formats
+            </div>
+            <div class="flex items-center gap-3 text-gray-600">
+              <span class="w-2 h-2 bg-magenta-500 rounded-full"></span>
+              Clean and error-free import
+            </div>
+          </div>
+
+          <div class="relative border-2 border-dashed border-gray-300 hover:border-magenta-500 rounded-xl p-8 text-center transition group">
+            <input type="file" id="fileUpload" class="hidden" accept=".csv,.xls,.xlsx" />
+            <label for="fileUpload" class="cursor-pointer">
+              <div class="mb-3">
+                <svg class="w-10 h-10 mx-auto text-magenta-500 group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l4-4m0 0l4 4m-4-4v12M21 16v-1a4 4 0 00-4-4h-1m0 0V9a4 4 0 00-4-4 4 4 0 00-4 4v2"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 font-medium">Drag and drop your file here</p>
+              <p class="text-sm text-gray-400 mb-4">or click to browse files</p>
+              <span class="brand-btn">Select File</span>
+            </label>
+          </div>
+
+          <p id="fileMeta" class="hidden text-xs text-gray-500 mt-3"></p>
+          <p id="importMessage" class="hidden text-sm mt-3 rounded-lg px-3 py-2"></p>
+
+          <div class="flex flex-col sm:flex-row gap-4 mt-6">
+            <button id="importBtn" class="flex-1 brand-btn" disabled>
+              Import Contacts
+            </button>
+            <a href="{% url 'sample_contacts_download' %}" class="flex-1 brand-btn-soft text-center">Download Sample</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-8 text-sm text-gray-500">
+      Need help?
+      <a href="#" class="text-magenta-500 hover:underline">View guide</a>
+      &bull;
+      <a href="#" class="text-magenta-500 hover:underline">FAQ</a>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileUpload");
+    const importBtn = document.getElementById("importBtn");
+    const fileMeta = document.getElementById("fileMeta");
+    const importMessage = document.getElementById("importMessage");
+    const importType = document.getElementById("importType");
+
+    const setMessage = (text, isError = false) => {
+      importMessage.classList.remove("hidden", "bg-rose-50", "text-rose-700", "border", "border-rose-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      importMessage.textContent = text;
+      if (isError) {
+        importMessage.classList.add("bg-rose-50", "text-rose-700", "border", "border-rose-200");
+      } else {
+        importMessage.classList.add("bg-emerald-50", "text-emerald-700", "border", "border-emerald-200");
+      }
+    };
+
+    const getCsrfToken = () => {
+      const name = "csrftoken=";
+      const decodedCookie = decodeURIComponent(document.cookie || "");
+      const parts = decodedCookie.split(";");
+      for (let i = 0; i < parts.length; i += 1) {
+        const c = parts[i].trim();
+        if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
+      }
+      return "";
+    };
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        importBtn.disabled = true;
+        fileMeta.classList.add("hidden");
+        return;
+      }
+      fileMeta.classList.remove("hidden");
+      fileMeta.textContent = `Selected: ${file.name}`;
+      importBtn.disabled = false;
+    });
+
+    importBtn.addEventListener("click", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        setMessage("Please choose a file first.", true);
+        return;
+      }
+
+      importBtn.disabled = true;
+      importBtn.textContent = "Importing...";
+      importMessage.classList.add("hidden");
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("import_type", importType.value);
+
+      try {
+        const response = await fetch("{% url 'contact_import' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() },
+          body: formData,
+        });
+
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (parseError) {
+          result = null;
+        }
+
+        if (!response.ok || !result || !result.ok) {
+          const fallback = response.status === 403
+            ? "Import was blocked by security validation. Refresh and try again."
+            : "Import failed. Please check your file.";
+          setMessage((result && result.message) || fallback, true);
+          return;
+        }
+
+        setMessage((result.message || "Import completed.") + " Redirecting to contacts...");
+        setTimeout(() => {
+          window.location.href = "{% url 'contact' %}";
+        }, 700);
+      } catch (error) {
+        setMessage("Network error while importing contacts.", true);
+      } finally {
+        importBtn.disabled = false;
+        importBtn.textContent = "Import Contacts";
+      }
+    });
+  </script>
+</body>
+</html>

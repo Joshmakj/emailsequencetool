@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Mail{% endblock %}
+
+{% block page_css %}
+.mailbox-page{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:20px;gap:16px;scrollbar-gutter:stable both-edges;background:radial-gradient(860px 320px at 10% -120px,rgba(180,0,141,.18) 0%,rgba(180,0,141,0) 72%),radial-gradient(760px 320px at 90% -120px,rgba(133,0,79,.12) 0%,rgba(133,0,79,0) 70%),linear-gradient(180deg,#f7f7fb 0%,#eef2f8 100%);} 
+.mailbox-wrap{display:grid;gap:14px;width:100%;}
+.mailbox-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:4px 4px 0;}
+.mailbox-title{margin:0;font-size:clamp(30px,3vw,38px);line-height:1;font-weight:800;letter-spacing:-.04em;color:#121826;}
+.mailbox-note{margin:8px 0 0;color:#667085;font-size:14px;font-weight:600;max-width:64ch;}
+.mailbox-shell{border:1px solid #e6dbe5;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.94);box-shadow:0 24px 50px rgba(16,24,40,.07),0 10px 26px rgba(133,0,79,.09);backdrop-filter:blur(12px);}
+.mail-tabs{display:flex;gap:10px;padding:14px;border-bottom:1px solid #e8edf4;background:linear-gradient(180deg,#fbfcff 0%,#f6f8fc 100%);overflow-x:auto;}
+.mail-tab{border:1px solid transparent;border-radius:999px;background:rgba(255,255,255,.78);color:#4b5563;min-height:42px;padding:0 16px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;transition:all .18s ease;box-shadow:0 4px 14px rgba(15,23,42,.04);} 
+.mail-tab:hover,.mail-tab.active{transform:translateY(-1px);}
+.mail-tab:hover{border-color:#e9c7da;color:#7a0049;background:#fff6fb;}
+.mail-tab.active{color:#7f004b;border-color:#e8c2d7;background:linear-gradient(180deg,#fff 0%,#fff7fc 100%);box-shadow:0 12px 24px rgba(133,0,79,.08);}
+.tab-count{border-radius:999px;background:#f2e6ef;color:#85004f;padding:2px 8px;font-size:12px;font-weight:800;}
+.mail-toolbar{min-height:56px;border-bottom:1px solid #e6ebf3;padding:0 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;color:#6b7280;background:#fff;}
+.toolbar-right{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;}
+.tb-btn{width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:#fff;color:#7a5f75;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,23,42,.05);transition:all .18s ease;}
+.tb-btn:hover{border-color:#dfbfd2;background:#fff7fc;color:var(--brand);transform:translateY(-1px);}
+.row-count{font-size:12px;color:#6b7280;font-weight:700;}
+.mail-shell-grid{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);min-height:680px;}
+.mail-list-pane{border-right:1px solid #edf1f7;background:linear-gradient(180deg,#fff 0%,#fafbff 100%);}
+.mail-list{max-height:calc(100vh - 244px);overflow:auto;}
+.mail-item{width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;border:0;border-bottom:1px solid #eef2f7;background:transparent;color:#202124;text-align:left;cursor:pointer;transition:background .16s ease,box-shadow .16s ease,transform .16s ease;}
+.mail-item:hover{background:linear-gradient(90deg,rgba(255,245,251,.95) 0%,rgba(255,255,255,.98) 100%);} 
+.mail-item.active{background:linear-gradient(90deg,#fff4fb 0%,#fff 70%);box-shadow:inset 4px 0 0 var(--brand);}
+.mail-item-accent{width:10px;height:10px;margin-top:5px;border-radius:999px;background:#c7c1d3;box-shadow:0 0 0 4px rgba(133,0,79,.06);} 
+.mail-item-accent.sent{background:#b4008d;} .mail-item-accent.failed{background:#d14b7a;} .mail-item-accent.draft{background:#c1772f;} .mail-item-accent.reply{background:#3664d8;}
+.mail-item-main{min-width:0;display:grid;gap:6px;}
+.mail-item-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.mail-recipient{min-width:0;font-size:14px;color:#111827;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mail-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid #e7ddeb;background:#faf7fb;color:#6b7280;padding:4px 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;}
+.mail-status.sent{color:#7f004b;background:#fff4fb;border-color:#e7c3db;} .mail-status.draft{color:#a85b10;background:#fff8ef;border-color:#f0d1a5;} .mail-status.failed{color:#b4234c;background:#fff1f5;border-color:#efb1c3;} .mail-status.reply{color:#2450c8;background:#eef3ff;border-color:#bdd0ff;}
+.mail-subject{min-width:0;font-size:15px;color:#111827;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mail-snippet{min-width:0;color:#667085;font-size:13px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.mail-time{color:#667085;font-size:12px;font-weight:800;white-space:nowrap;padding-top:4px;}
+.mail-reader-pane{padding:24px;background:radial-gradient(380px 220px at 20% 10%,rgba(180,0,141,.08) 0%,rgba(180,0,141,0) 72%),linear-gradient(180deg,#fbfcff 0%,#f7f9fd 100%);} 
+.mail-reader-empty{height:100%;min-height:520px;display:grid;place-items:center;border:1px dashed #e4d6e0;border-radius:24px;background:rgba(255,255,255,.65);color:#7b6781;text-align:center;padding:24px;}
+.reader-empty-card{max-width:360px;display:grid;gap:10px;}
+.reader-empty-kicker{display:inline-flex;margin:0 auto;border-radius:999px;padding:7px 12px;border:1px solid #ebd7e4;background:#fff;color:#85004f;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.reader-empty-title{margin:0;color:#1f2937;font-size:24px;font-weight:800;letter-spacing:-.03em;}
+.reader-empty-copy{margin:0;line-height:1.65;color:#6b7280;font-size:14px;}
+.mail-reader-card{display:grid;gap:16px;}
+.mail-reader-hero,.mail-body-shell{border:1px solid #e6dbe5;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 18px 34px rgba(16,24,40,.06),0 10px 24px rgba(133,0,79,.06);backdrop-filter:blur(10px);} 
+.mail-reader-hero{padding:22px;background:radial-gradient(420px 220px at 100% 0%,rgba(180,0,141,.08) 0%,rgba(180,0,141,0) 70%),linear-gradient(180deg,#fff 0%,#fff8fd 100%);} 
+.reader-kicker{margin:0 0 8px;color:#85004f;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
+.reader-title{margin:0;color:#121826;font-size:clamp(24px,2.6vw,34px);line-height:1.08;font-weight:800;letter-spacing:-.04em;}
+.reader-subtitle{margin:10px 0 0;color:#667085;font-size:14px;line-height:1.6;max-width:72ch;}
+.reader-meta,.reader-contacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.reader-chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid #e7ddeb;background:#fff;color:#4b5563;padding:8px 12px;font-size:12px;font-weight:700;}
+.reader-chip strong{color:#111827;font-weight:800;}
+.reader-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.reader-action-btn{border:1px solid #dfbfd2;background:linear-gradient(180deg,#fff 0%,#fff7fb 100%);color:#7a0049;border-radius:999px;min-height:42px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(133,0,79,.08);transition:all .18s ease;}
+.reader-action-btn:hover{transform:translateY(-1px);border-color:#c98aad;background:#fff;}
+.reader-action-btn.primary{background:linear-gradient(180deg,#85004f 0%,#6f003f 100%);color:#fff;border-color:#85004f;}
+.reader-action-btn.primary:hover{background:linear-gradient(180deg,#95005a 0%,#720043 100%);}
+.reader-action-btn.danger{background:linear-gradient(180deg,#fff 0%,#fff5f7 100%);color:#b4234c;border-color:#efb1c3;}
+.reader-action-btn.danger:hover{border-color:#e17693;background:#fff1f5;}
+.mail-delete-overlay{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;}
+.mail-delete-overlay.open{display:flex;}
+.mail-delete-modal{width:min(540px,100%);border:1px solid #ead4df;border-radius:28px;background:linear-gradient(180deg,#ffffff 0%,#fff7fb 100%);box-shadow:0 30px 80px rgba(15,23,42,.24),0 12px 28px rgba(133,0,79,.18);overflow:hidden;transform:translateY(10px) scale(.98);animation:mailPopIn .18s ease-out forwards;}
+.mail-delete-modal-head{padding:22px 22px 14px;border-bottom:1px solid #f0e1eb;}
+.mail-delete-modal-kicker{margin:0 0 8px;color:#b4234c;font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;}
+.mail-delete-modal-title{margin:0;color:#121826;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.04em;}
+.mail-delete-modal-copy{margin:10px 0 0;color:#667085;font-size:14px;line-height:1.7;}
+.mail-delete-modal-body{padding:18px 22px 0;display:grid;gap:10px;}
+.mail-delete-modal-card{border:1px solid #edd7e4;border-radius:20px;background:#fff;padding:14px 16px;display:grid;gap:6px;}
+.mail-delete-modal-label{margin:0;color:#667085;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.mail-delete-modal-value{margin:0;color:#111827;font-size:15px;font-weight:700;word-break:break-word;}
+.mail-delete-modal-actions{display:flex;gap:10px;justify-content:flex-end;padding:18px 22px 22px;flex-wrap:wrap;}
+.mail-delete-modal-btn{border:1px solid #dfbfd2;background:#fff;border-radius:999px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease,color .18s ease;}
+.mail-delete-modal-btn:hover{transform:translateY(-1px);}
+.mail-delete-modal-btn.secondary{color:#7a0049;background:linear-gradient(180deg,#fff 0%,#fff7fb 100%);}
+.mail-delete-modal-btn.secondary:hover{border-color:#c98aad;background:#fff;}
+.mail-delete-modal-btn.destructive{border-color:#efb1c3;background:linear-gradient(180deg,#fffbfc 0%,#fff1f5 100%);color:#b4234c;}
+.mail-delete-modal-btn.destructive:hover{border-color:#e17693;background:#fff1f5;}
+.mail-delete-modal-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+@keyframes mailPopIn{from{opacity:0;transform:translateY(12px) scale(.96);}to{opacity:1;transform:translateY(0) scale(1);}}
+.mail-body-shell{padding:22px;}
+.mail-body-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #eef2f7;}
+.mail-body-label{margin:0;color:#667085;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.mail-body-time{color:#667085;font-size:12px;font-weight:700;white-space:nowrap;}
+.mail-body-content{color:#1f2937;font-size:15px;line-height:1.75;overflow:auto;}
+.mail-body-content img{max-width:100%;height:auto;border-radius:16px;}
+.mail-body-content a{color:#7a0049;text-decoration:underline;text-underline-offset:3px;}
+.mail-body-content blockquote{margin:16px 0;padding:14px 16px;border-left:4px solid #e3bfd4;background:#fff8fc;color:#4b5563;border-radius:0 14px 14px 0;}
+.mail-body-content pre{overflow:auto;white-space:pre-wrap;word-break:break-word;padding:14px 16px;border-radius:16px;background:#f8fafc;color:#0f172a;}
+.mail-body-content table{width:100%;border-collapse:collapse;} .mail-body-content td,.mail-body-content th{border:1px solid #e5e7eb;padding:8px 10px;}
+.mail-empty-body{color:#667085;font-style:italic;}
+.reader-footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:#6b7280;font-size:12px;font-weight:700;padding:0 4px;}
+.reader-footer strong{color:#111827;}
+.empty-state{padding:24px;text-align:center;color:#7b6781;font-size:13px;}
+@media (max-width:1120px){.mail-shell-grid{grid-template-columns:1fr;}.mail-list-pane{border-right:0;border-bottom:1px solid #edf1f7;}.mail-list{max-height:420px;}}
+@media (max-width:760px){.mailbox-page{padding:14px;}.mailbox-head{align-items:flex-start;flex-direction:column;}.mail-toolbar{grid-template-columns:1fr;padding:12px 14px;}.mail-reader-pane{padding:14px;}.mail-item{grid-template-columns:10px minmax(0,1fr) auto;gap:10px;padding:14px;}.mail-time{display:none;}.mail-status{font-size:10px;padding:3px 8px;}.reader-title{font-size:22px;}}
+{% endblock %}
+
+{% block page_content %}
+<main class="mailbox-page">
+  <section class="mailbox-wrap">
+    <header class="mailbox-head">
+      <div>
+        <h1 class="mailbox-title">{{ mailbox_title }}</h1>
+        <p class="mailbox-note">{{ mailbox_note }}</p>
+      </div>
+    </header>
+
+    <section class="mailbox-shell">
+      <div class="mail-tabs">
+        <button class="mail-tab {% if default_tab == 'sent' %}active{% endif %}" type="button" data-tab="sent">Sent <span class="tab-count" id="count-sent">{{ mail_counts.sent|default:0 }}</span></button>
+        <button class="mail-tab {% if default_tab == 'failed' %}active{% endif %}" type="button" data-tab="failed">Failed To Send <span class="tab-count" id="count-failed">{{ mail_counts.failed|default:0 }}</span></button>
+        <button class="mail-tab {% if default_tab == 'draft' %}active{% endif %}" type="button" data-tab="draft">Draft <span class="tab-count" id="count-draft">{{ mail_counts.draft|default:0 }}</span></button>
+        <button class="mail-tab {% if default_tab == 'reply' %}active{% endif %}" type="button" data-tab="reply">Replies <span class="tab-count" id="count-reply">{{ mail_counts.reply|default:0 }}</span></button>
+      </div>
+
+      <div class="mail-toolbar">
+        <div class="toolbar-left">
+          <button class="tb-btn" id="refresh-btn" type="button" aria-label="Refresh"><i data-feather="refresh-cw"></i></button>
+        </div>
+        <div class="toolbar-right">
+          <span class="row-count" id="row-count">{{ mailbox_items|length }} item{% if mailbox_items|length != 1 %}s{% endif %}</span>
+        </div>
+      </div>
+
+      <div class="mail-shell-grid">
+        <div class="mail-list-pane">
+          <div class="mail-list" id="mail-list">
+            {% for item in mailbox_items %}
+            <button class="mail-item {% if forloop.first %}active{% endif %}" type="button" data-mail-id="{{ item.id }}">
+              <span class="mail-item-accent {% if item.preview_kind == 'failure' %}failed{% elif item.preview_kind == 'reply' %}reply{% elif item.status == 'draft' %}draft{% else %}sent{% endif %}"></span>
+              <div class="mail-item-main">
+                <div class="mail-item-top">
+                  <div class="mail-recipient">{{ item.to|default:"(No recipient)" }}</div>
+                  <span class="mail-status {% if item.preview_kind == 'failure' %}failed{% elif item.preview_kind == 'reply' %}reply{% elif item.status == 'draft' %}draft{% else %}sent{% endif %}">{% if item.preview_kind == 'failure' %}failed{% elif item.preview_kind == 'reply' %}reply{% else %}{{ item.status|default:default_tab }}{% endif %}</span>
+                </div>
+                <div class="mail-subject">{{ item.subject|default:"(No subject)" }}</div>
+                <div class="mail-snippet">{{ item.snippet|default:"(No preview)" }}</div>
+              </div>
+              <div class="mail-time">{{ item.time }}</div>
+            </button>
+            {% empty %}
+            <div class="empty-state">No items in this tab.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mail-reader-pane" id="mail-reader">
+          <div class="mail-reader-empty">
+            <div class="reader-empty-card">
+              <span class="reader-empty-kicker">Modern reader</span>
+              <h2 class="reader-empty-title">Open a message</h2>
+              <p class="reader-empty-copy">Pick any email on the left and it opens here in a cleaner, card-based reader with message actions and richer context.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+<div class="mail-delete-overlay" id="mail-delete-overlay" aria-hidden="true">
+  <div class="mail-delete-modal" role="dialog" aria-modal="true" aria-labelledby="mail-delete-title" aria-describedby="mail-delete-copy">
+    <div class="mail-delete-modal-head">
+      <p class="mail-delete-modal-kicker">Delete message</p>
+      <h2 class="mail-delete-modal-title" id="mail-delete-title">Delete this email?</h2>
+      <p class="mail-delete-modal-copy" id="mail-delete-copy">This will permanently remove the selected email from the mailbox.</p>
+    </div>
+    <div class="mail-delete-modal-body">
+      <div class="mail-delete-modal-card">
+        <p class="mail-delete-modal-label">Subject</p>
+        <p class="mail-delete-modal-value" id="mail-delete-subject">(No subject)</p>
+      </div>
+      <div class="mail-delete-modal-card">
+        <p class="mail-delete-modal-label">Recipient</p>
+        <p class="mail-delete-modal-value" id="mail-delete-recipient">(No recipient)</p>
+      </div>
+    </div>
+    <div class="mail-delete-modal-actions">
+      <button class="mail-delete-modal-btn secondary" id="mail-delete-cancel" type="button">Cancel</button>
+      <button class="mail-delete-modal-btn destructive" id="mail-delete-confirm" type="button"><i data-feather="trash-2"></i>Delete email</button>
+    </div>
+  </div>
+</div>
+{{ mailbox_items|json_script:"mailbox-items-data" }}
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const itemsNode = document.getElementById("mailbox-items-data");
+  let mailboxItems = itemsNode ? JSON.parse(itemsNode.textContent || "[]") : [];
+  let activeTab = "{{ default_tab|default:'sent'|escapejs }}";
+  let activeMessageId = null;
+
+  const listEl = document.getElementById("mail-list");
+  const readerEl = document.getElementById("mail-reader");
+  const rowCountEl = document.getElementById("row-count");
+  const refreshBtn = document.getElementById("refresh-btn");
+  const deleteOverlay = document.getElementById("mail-delete-overlay");
+  const deleteSubjectEl = document.getElementById("mail-delete-subject");
+  const deleteRecipientEl = document.getElementById("mail-delete-recipient");
+  const deleteCancelBtn = document.getElementById("mail-delete-cancel");
+  const deleteConfirmBtn = document.getElementById("mail-delete-confirm");
+  const tabs = Array.from(document.querySelectorAll(".mail-tab"));
+  const countEls = { sent: document.getElementById("count-sent"), failed: document.getElementById("count-failed"), draft: document.getElementById("count-draft"), reply: document.getElementById("count-reply") };
+
+  const esc = (value) => String(value == null ? "" : value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  const getCsrfToken = () => {
+    const token = document.cookie.split(";").map((v) => v.trim()).find((v) => v.startsWith("csrftoken="));
+    return token ? decodeURIComponent(token.split("=")[1]) : "";
+  };
+  const statusClass = (item) => item.preview_kind === "failure" ? "failed" : item.preview_kind === "reply" ? "reply" : item.status === "draft" ? "draft" : "sent";
+  const statusLabel = (item) => item.preview_kind === "failure" ? "failed" : item.preview_kind === "reply" ? "reply" : (item.status || activeTab || "message");
+  const formatRecipients = (recipients, fallback = "") => Array.isArray(recipients) && recipients.length ? recipients.map((entry) => esc(entry)).join(", ") : (fallback ? esc(fallback) : "");
+  const sanitizeMailHtml = (html) => {
+    const raw = String(html || "").trim();
+    if (!raw) return "<p class='mail-empty-body'>No message content available.</p>";
+    try {
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      doc.querySelectorAll("script, iframe, object, embed, link, meta").forEach((node) => node.remove());
+      doc.querySelectorAll("*").forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          const name = attr.name.toLowerCase();
+          const value = attr.value || "";
+          if (name.startsWith("on") || name === "srcdoc" || (name === "href" && /^javascript:/i.test(value))) el.removeAttribute(attr.name);
+        });
+      });
+      const htmlBody = doc.body.innerHTML.trim();
+      return htmlBody || "<p class='mail-empty-body'>No message content available.</p>";
+    } catch (_error) {
+      return `<p class='mail-empty-body'>${esc(raw)}</p>`;
+    }
+  };
+
+  const syncUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", activeTab);
+    if (activeMessageId !== null && activeMessageId !== undefined && activeMessageId !== "") url.searchParams.set("message", activeMessageId);
+    else url.searchParams.delete("message");
+    window.history.replaceState(null, "", url.toString());
+  };
+
+  const getSelectedItem = () => mailboxItems.find((item) => String(item.id) === String(activeMessageId));
+  const setActiveTab = (tab) => { activeTab = tab; tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab)); };
+  const renderCounts = (counts) => { if (!counts) return; if (countEls.sent) countEls.sent.textContent = String(counts.sent || 0); if (countEls.failed) countEls.failed.textContent = String(counts.failed || 0); if (countEls.draft) countEls.draft.textContent = String(counts.draft || 0); if (countEls.reply) countEls.reply.textContent = String(counts.reply || 0); };
+
+  const renderList = () => {
+    const rows = Array.isArray(mailboxItems) ? mailboxItems : [];
+    if (!rows.length) { listEl.innerHTML = "<div class='empty-state'>No items in this tab.</div>"; rowCountEl.textContent = "0 items"; return; }
+    listEl.innerHTML = rows.map((item) => {
+      const active = String(item.id) === String(activeMessageId);
+      const cls = statusClass(item);
+      return `<button class="mail-item${active ? " active" : ""}" type="button" data-mail-id="${esc(item.id)}"><span class="mail-item-accent ${cls}"></span><div class="mail-item-main"><div class="mail-item-top"><div class="mail-recipient">${esc(item.to || "(No recipient)")}</div><span class="mail-status ${cls}">${esc(statusLabel(item))}</span></div><div class="mail-subject">${esc(item.subject || "(No subject)")}</div><div class="mail-snippet">${esc(item.snippet || "(No preview)")}</div></div><div class="mail-time">${esc(item.time || "")}</div></button>`;
+    }).join("");
+    listEl.querySelectorAll(".mail-item").forEach((button) => button.addEventListener("click", () => { activeMessageId = button.dataset.mailId || ""; syncUrl(); renderList(); renderReader(); }));
+    rowCountEl.textContent = rows.length + " item" + (rows.length === 1 ? "" : "s");
+    feather.replace({ width: 16, height: 16, strokeWidth: 2 });
+  };
+
+  const closeDeleteModal = () => {
+    if (!deleteOverlay) return;
+    deleteOverlay.classList.remove("open");
+    deleteOverlay.setAttribute("aria-hidden", "true");
+    if (deleteConfirmBtn) deleteConfirmBtn.disabled = false;
+  };
+
+  const openDeleteModal = () => {
+    const selected = getSelectedItem();
+    if (!selected || String(selected.preview_kind || "") !== "email") return;
+    if (deleteSubjectEl) deleteSubjectEl.textContent = selected.subject || "(No subject)";
+    if (deleteRecipientEl) deleteRecipientEl.textContent = selected.to || "(No recipient)";
+    if (!deleteOverlay) return;
+    deleteOverlay.classList.add("open");
+    deleteOverlay.setAttribute("aria-hidden", "false");
+    if (deleteConfirmBtn) deleteConfirmBtn.focus();
+  };
+
+  const runMailboxAction = async (action) => {
+    const selected = getSelectedItem();
+    if (!selected || String(selected.preview_kind || "") !== "email") return;
+
+    try {
+      const payload = { email_id: selected.id, action };
+      if (action === "set_archived") payload.archived = true;
+      const resp = await fetch("{% url 'mailbox_message_action' %}", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() }, body: JSON.stringify(payload) });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) return;
+      closeDeleteModal();
+      await fetchTab(activeTab, true);
+    } catch (_error) {}
+  };
+
+  const renderReader = () => {
+    const item = getSelectedItem();
+    if (!item) {
+      readerEl.innerHTML = `<div class="mail-reader-empty"><div class="reader-empty-card"><span class="reader-empty-kicker">Modern reader</span><h2 class="reader-empty-title">Open a message</h2><p class="reader-empty-copy">Pick any email on the left and it opens here in a cleaner, card-based reader with message actions and richer context.</p></div></div>`;
+      feather.replace({ width: 16, height: 16, strokeWidth: 2 });
+      return;
+    }
+
+    const bodyHtml = sanitizeMailHtml(item.body_html || item.snippet || "");
+    const isEmail = String(item.preview_kind || "") === "email";
+    const contacts = [];
+    const toList = formatRecipients(item.to_emails, item.to || "");
+    const ccList = formatRecipients(item.cc_emails, "");
+    const bccList = formatRecipients(item.bcc_emails, "");
+    if (toList) contacts.push(`<span class="reader-chip"><strong>To</strong> ${toList}</span>`);
+    if (ccList) contacts.push(`<span class="reader-chip"><strong>Cc</strong> ${ccList}</span>`);
+    if (bccList) contacts.push(`<span class="reader-chip"><strong>Bcc</strong> ${bccList}</span>`);
+
+    readerEl.innerHTML = `<div class="mail-reader-card"><section class="mail-reader-hero"><p class="reader-kicker">${esc(statusLabel(item))}</p><h2 class="reader-title">${esc(item.subject || "(No subject)")}</h2><p class="reader-subtitle">${esc(item.snippet || "")}</p><div class="reader-meta"><span class="reader-chip"><strong>Message</strong> ${esc(item.to || "(No recipient)")}</span><span class="reader-chip"><strong>Status</strong> ${esc(item.status || activeTab)}</span><span class="reader-chip"><strong>Date</strong> ${esc(item.time || "")}</span></div><div class="reader-contacts">${contacts.join("")}</div>${isEmail ? `<div class="reader-actions"><button class="reader-action-btn primary" type="button" data-reader-action="toggle_star"><i data-feather="star"></i>${item.is_starred ? "Unstar" : "Star"}</button><button class="reader-action-btn" type="button" data-reader-action="set_archived"><i data-feather="archive"></i>Archive</button><button class="reader-action-btn danger" type="button" data-reader-action="delete"><i data-feather="trash-2"></i>Delete</button></div>` : ""}</section><section class="mail-body-shell"><div class="mail-body-head"><div><p class="mail-body-label">Message content</p><div class="mail-body-time">Updated ${esc(item.time || "")}</div></div><div class="mail-body-time">${esc(item.preview_kind || item.status || activeTab)}</div></div><div class="mail-body-content">${bodyHtml}</div></section><div class="reader-footer"><span><strong>Opened</strong> in modern reader view</span><span><strong>Recipient</strong> ${esc(item.to || "(No recipient)")}</span></div></div>`;
+    readerEl.querySelectorAll("[data-reader-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const action = button.dataset.readerAction || "";
+        if (action === "delete") {
+          openDeleteModal();
+          return;
+        }
+        runMailboxAction(action);
+      });
+    });
+    feather.replace({ width: 16, height: 16, strokeWidth: 2 });
+  };
+
+  const normalizeActiveMessage = () => { if (!getSelectedItem()) activeMessageId = mailboxItems.length ? mailboxItems[0].id : null; };
+
+  const fetchTab = async (tab, silent = false) => {
+    try {
+      const resp = await fetch("{% url 'mail_hub_data' %}?tab=" + encodeURIComponent(tab), { headers: { "X-Requested-With": "XMLHttpRequest" } });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) return;
+      setActiveTab(data.tab || tab);
+      renderCounts(data.counts || {});
+      mailboxItems = Array.isArray(data.items) ? data.items : [];
+      if (!mailboxItems.some((item) => String(item.id) === String(activeMessageId))) activeMessageId = mailboxItems.length ? mailboxItems[0].id : null;
+      syncUrl();
+      renderList();
+      renderReader();
+    } catch (_error) { if (!silent) return; }
+  };
+
+  const initialMessage = new URL(window.location.href).searchParams.get("message");
+  activeMessageId = initialMessage || (mailboxItems.length ? mailboxItems[0].id : null);
+  normalizeActiveMessage();
+  renderList();
+  renderReader();
+
+  tabs.forEach((btn) => btn.addEventListener("click", () => fetchTab(btn.dataset.tab || "sent")));
+  if (refreshBtn) refreshBtn.addEventListener("click", () => fetchTab(activeTab));
+  if (deleteCancelBtn) deleteCancelBtn.addEventListener("click", closeDeleteModal);
+  if (deleteConfirmBtn) deleteConfirmBtn.addEventListener("click", () => {
+    deleteConfirmBtn.disabled = true;
+    runMailboxAction("delete");
+  });
+  if (deleteOverlay) {
+    deleteOverlay.addEventListener("click", (event) => {
+      if (event.target === deleteOverlay) closeDeleteModal();
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && deleteOverlay && deleteOverlay.classList.contains("open")) {
+      closeDeleteModal();
+    }
+  });
+  setInterval(() => fetchTab(activeTab, true), 15000);
+  feather.replace({ width: 16, height: 16, strokeWidth: 2 });
+})();
+{% endblock %}

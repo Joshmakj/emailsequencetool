@@ -1,0 +1,1966 @@
+ {% extends "base.html" %}
+
+{% block title %}Candidates{% endblock %}
+
+{% block page_css %}
+.contacts-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 20px;
+  gap: 16px;
+  scrollbar-gutter: stable both-edges;
+  background:
+    radial-gradient(860px 320px at 10% -120px, rgba(180, 0, 141, 0.2) 0%, rgba(180, 0, 141, 0) 72%),
+    radial-gradient(760px 320px at 90% -120px, rgba(133, 0, 79, 0.15) 0%, rgba(133, 0, 79, 0) 70%),
+    linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e6dbe5;
+  border-radius: 16px;
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+}
+
+.page-head {
+  padding: 16px 18px;
+  position: relative;
+  z-index: 20;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.page-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(28px, 2.8vw, 34px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: #121826;
+}
+
+.page-title small {
+  font-size: 12px;
+  transform: translateY(2px);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.icon-square {
+  height: 36px;
+  width: 36px;
+  border: 1px solid #c9d0dd;
+  border-radius: 9px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-square:hover {
+  border-color: #dfbfd2;
+  background: #fff7fc;
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.btn-brand {
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #85004f 0%, #69003f 62%, #4f042f 100%);
+  color: #fff;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(133, 0, 79, 0.26);
+}
+
+.btn-brand:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.add-contact-wrap {
+  position: relative;
+}
+
+.add-contact-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  padding: 8px;
+  border: 1px solid #e7dbe5;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 36px rgba(16, 24, 40, 0.14), 0 8px 18px rgba(133, 0, 79, 0.1);
+  z-index: 2000;
+  display: none;
+}
+
+.add-contact-menu.open {
+  display: block;
+}
+
+.menu-item {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f2937;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: #fff2f9;
+  color: #7a0049;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool {
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: #344054;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tool:hover {
+  border-color: #e4c7d8;
+  background: #fff3fa;
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6ebf3;
+  background: linear-gradient(180deg, #f9fafe 0%, #f5f7fc 100%);
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  border: 1px solid #d8deea;
+  border-radius: 999px;
+  background: #fff;
+  height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d2939;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  border-color: #dbb7cc;
+  color: var(--brand);
+  background: #fff8fd;
+  transform: translateY(-1px);
+}
+
+.select-pill {
+  position: relative;
+  padding-right: 30px;
+}
+
+.select-pill::after {
+  content: "▾";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-48%);
+  font-size: 12px;
+  color: #667085;
+  pointer-events: none;
+}
+
+.filter-select {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.filter-pill.ghost {
+  border: none;
+  background: transparent;
+}
+
+.action-feedback {
+  margin: 10px 12px 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.action-feedback.success {
+  background: #eafaf1;
+  border: 1px solid #b8e7ca;
+  color: #1f6a43;
+}
+
+.action-feedback.error {
+  background: #fff1f2;
+  border: 1px solid #f9c7ce;
+  color: #9f1239;
+}
+
+.table-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.filter-form {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-form label,
+.filter-form span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.filter-form select {
+  border: 1px solid #d3dce8;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #1e293b;
+  background: #fff;
+}
+
+.table-shell {
+  margin: 4px 12px 0;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid #dbe1ec;
+  background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  cursor: grab;
+}
+
+.table-shell::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+  display: none;
+}
+
+.table-shell::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.table-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-shell.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 46px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #243042;
+  padding: 0 16px;
+  background: linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+  border-bottom: 1px solid #dce2ee;
+  border-right: 1px solid #e2e7f1;
+  white-space: nowrap;
+}
+
+tbody td {
+  height: 68px;
+  vertical-align: middle;
+  font-size: 14px;
+  color: #1f2937;
+  padding: 0 16px;
+  border-bottom: 1px solid #edf1f7;
+  border-right: 1px solid #f0f3f8;
+  white-space: nowrap;
+}
+
+.contacts-empty-cell {
+  padding: 52px 20px !important;
+  text-align: center;
+  white-space: normal;
+  background: linear-gradient(180deg, #fff 0%, #fff8fc 100%);
+}
+
+.contacts-empty-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  border: 1px solid #ebd2e1;
+  background: linear-gradient(180deg, #fff 0%, #fdf3f9 100%);
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  position: relative;
+  box-shadow: 0 8px 20px rgba(133, 0, 79, 0.12);
+}
+
+.contacts-empty-icon i {
+  width: 28px;
+  height: 28px;
+}
+
+.contacts-empty-icon::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d86bc4;
+}
+
+.contacts-empty-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #2e1030;
+  font-weight: 700;
+}
+
+.contacts-empty-copy {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #7a6679;
+}
+
+tbody tr {
+  background: #ffffff;
+}
+
+tbody tr:nth-child(even) {
+  background: #fcfdff;
+}
+
+tbody tr:hover {
+  background: linear-gradient(90deg, #fff7fc 0%, #ffffff 72%);
+}
+
+th:last-child,
+td:last-child {
+  border-right: none;
+}
+
+.cb-col {
+  width: 52px;
+  text-align: center;
+  padding: 0;
+}
+
+.cb {
+  width: 16px;
+  height: 16px;
+  accent-color: #85004f;
+  cursor: pointer;
+}
+
+.icon-square:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.icon-square:disabled:hover {
+  border-color: #c9d0dd;
+  background: #fff;
+  color: #0f172a;
+}
+
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ebeff7 0%, #dee6f3 100%);
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.hubspot {
+  background: #f96316;
+  color: #fff;
+}
+
+.ai {
+  background: #dcf1ff;
+  color: #0d6ea8;
+  border: 1px solid #90caea;
+}
+
+.link {
+  color: #7a0049;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.link:hover {
+  color: #5f0038;
+  text-decoration: underline;
+  text-decoration-color: rgba(122, 0, 73, 0.34);
+}
+
+.owner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash {
+  color: #667085;
+  font-weight: 600;
+}
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.type-badge.jobseeker {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+}
+
+.type-badge.recruiter {
+  color: #0c4a6e;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+}
+
+.page-foot {
+  min-height: 66px;
+  border-top: 1px solid #e6ebf3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #273244;
+  background: linear-gradient(180deg, #fbfcff 0%, #f4f7fd 100%);
+  margin-top: 14px;
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.page-foot-left {
+  color: #5c6b81;
+  font-weight: 600;
+}
+
+.page-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-foot a,
+.page-foot .disabled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d8e0ed;
+  background: #fff;
+}
+
+.page-foot a {
+  color: #7f004b;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+.page-foot a:hover {
+  background: #fff4fa;
+  border-color: #e5c6d7;
+  transform: translateY(-1px);
+}
+
+.page-foot .disabled {
+  color: #9aa4b5;
+  background: #f7f9fd;
+}
+
+.page-foot .page-num {
+  background: #fff;
+  border: 1.5px solid #d1d9e8;
+  color: #7f004b;
+  font-weight: 800;
+  font-size: 15px;
+  border-radius: 8px;
+  min-width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(99, 115, 144, 0.12);
+}
+
+.per-page-meta {
+  margin-left: 2px;
+  color: #7f004b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sticky-footer {
+  margin-top: auto;
+  min-height: 48px;
+  border: 1px solid #e2e7f0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 12px;
+  color: #1d2939;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-lite {
+  border: 1px solid #c9d0dd;
+  border-radius: 999px;
+  background: #fff;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-lite:hover {
+  border-color: #dfbfd2;
+  color: var(--brand);
+  background: #fff7fc;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.48);
+  display: none;
+  align-items: stretch;
+  justify-content: flex-end;
+  z-index: 100;
+  padding: 0;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: min(620px, 100%);
+  height: 100vh;
+  border-radius: 0;
+  border-left: 1px solid #d8dee7;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: #fff;
+  box-shadow: 0 30px 64px rgba(15, 23, 42, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+}
+
+.modal-backdrop.open .modal-card {
+  transform: translateX(0);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e4e9f1;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+}
+
+.modal-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 22px !important;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.modal-close {
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.modal-close:hover {
+  border-color: #d7dfea;
+  background: #f8fafc;
+}
+
+.modal-form {
+  padding: 18px 22px 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.field input,
+.field select {
+  height: 46px;
+  border: 1px solid #c6cfdb;
+  border-radius: 6px;
+  padding: 0 14px;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 600;
+  color: #111827;
+  background: #fff;
+}
+
+.field input::placeholder {
+  color: #9aa4b5;
+  font-weight: 500;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 1px #1d4ed8;
+}
+
+.field.is-muted label {
+  color: #c3c8d2;
+}
+
+.field.is-muted input,
+.field.is-muted select {
+  color: #c3c8d2;
+  border-color: #e5e7eb;
+  background: #f8fafc;
+}
+
+.helper-note {
+  margin: 6px 0 4px;
+  font-size: 14px;
+  color: #5b6472;
+  text-align: center;
+}
+
+.email-validation-note {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 6px 14px rgba(15,23,42,0.06);
+}
+
+.email-validation-note.is-error {
+  display: flex;
+  border-color: #e6c27a;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.email-validation-note.is-error::before {
+  content: "!";
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.email-validation-note.is-ok {
+  display: flex;
+  border-color: #bbf7d0;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+  color: #166534;
+}
+
+.modal-divider {
+  margin-top: 14px;
+  border: 0;
+  border-top: 1px solid #d8dee7;
+}
+
+.modal-actions {
+  margin-top: 0;
+  padding: 14px 22px 18px;
+  border-top: 1px solid #e5eaf2;
+  background: #fff;
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.btn-secondary {
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid #bcc6d4;
+  border-radius: 6px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #f8fafc;
+}
+
+.btn-create {
+  height: 48px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #9ca3af;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-create.is-enabled {
+  background: linear-gradient(145deg, #85004f 0%, #6f0042 100%);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(133, 0, 79, 0.28);
+}
+
+.btn-create:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.btn-create-another {
+  height: 48px;
+  padding: 0 26px;
+  border: 1px solid #c6cfdb;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-create-another.is-enabled {
+  border-color: #c7d0dd;
+  color: #374151;
+  background: #fff;
+}
+
+.btn-create-another:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.paste-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.paste-input {
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  border: 1px solid #c6cfdb;
+  border-radius: 8px;
+  padding: 12px 13px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #111827;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  background: #fff;
+}
+
+.paste-input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 1px #1d4ed8;
+}
+
+.paste-summary {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+@media (max-width: 980px) {
+  .contacts-page {
+    padding: 12px;
+  }
+
+  .head-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .toolbar {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .filter-form {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .table-shell {
+    margin: 4px 8px 0;
+  }
+
+  .page-foot {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .page-foot-left,
+  .page-foot-right {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .page-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .modal-card {
+    width: min(100%, 520px);
+    height: 100vh;
+  }
+
+  .modal-title {
+    font-size: 20px !important;
+  }
+
+  .field input,
+  .field select {
+    font-size: 17px;
+    height: 44px;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .btn-create,
+  .btn-create-another,
+  .btn-secondary {
+    flex: 1;
+    min-width: 180px;
+  }
+}
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const addBtn = document.getElementById("add-contacts-toggle");
+  const addMenu = document.getElementById("add-contacts-menu");
+
+  if (addBtn && addMenu) {
+    const setExpanded = (expanded) => {
+      addBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      addMenu.classList.toggle("open", expanded);
+    };
+
+    addBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const isOpen = addMenu.classList.contains("open");
+      setExpanded(!isOpen);
+    });
+
+    addMenu.addEventListener("click", (e) => {
+      const action = e.target.closest("[data-action]");
+      if (!action) return;
+      setExpanded(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".add-contact-wrap")) return;
+      setExpanded(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setExpanded(false);
+    });
+  }
+
+  const feedback = document.getElementById("contact-action-feedback");
+  const modal = document.getElementById("add-contact-modal");
+  const pasteModal = document.getElementById("paste-candidates-modal");
+  const addForm = document.getElementById("add-contact-form");
+  const openAdd = document.querySelector('[data-action="new-contact"]');
+  const openImport = document.querySelector('[data-action="import-csv"]');
+  const openPaste = document.querySelector('[data-action="paste-list"]');
+  const deleteSelectedBtn = document.getElementById("delete-selected-btn");
+  const selectAllContacts = document.getElementById("select-all-contacts");
+  const rowCheckboxes = () => Array.from(document.querySelectorAll(".contact-row-checkbox"));
+  const closeModalBtn = document.getElementById("close-add-contact-modal");
+  const cancelModalBtn = document.getElementById("cancel-add-contact");
+  const inlineMsg = document.getElementById("add-contact-inline-msg");
+  const pasteInlineMsg = document.getElementById("paste-inline-msg");
+  const pasteInput = document.getElementById("paste-candidates-input");
+  const pasteSummary = document.getElementById("paste-summary");
+  const closePasteModalBtn = document.getElementById("close-paste-candidates-modal");
+  const cancelPasteBtn = document.getElementById("cancel-paste-candidates");
+  const importPasteBtn = document.getElementById("import-paste-candidates");
+  const createBtn = document.getElementById("create-contact-btn");
+  const createAnotherBtn = document.getElementById("create-another-btn");
+  const emailField = document.getElementById("email");
+  const firstNameField = document.getElementById("first_name");
+  const lastNameField = document.getElementById("last_name");
+  const phoneField = document.getElementById("phone");
+  const candidateTypeFilter = document.getElementById("candidate-type-filter");
+  const candidateTypeField = document.getElementById("contact_type");
+  const roleField = document.getElementById("role-field");
+  const roleLabel = document.getElementById("role-label");
+  const roleInput = document.getElementById("role-input");
+  const roleHint = document.getElementById("role-hint");
+  const emailHint = document.getElementById("email-hint");
+  let emailValidationRequest = 0;
+  let emailValidationTimer = null;
+
+  const getCsrfToken = () => {
+    const name = "csrftoken=";
+    const decodedCookie = decodeURIComponent(document.cookie || "");
+    const parts = decodedCookie.split(";");
+    for (let i = 0; i < parts.length; i += 1) {
+      const c = parts[i].trim();
+      if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
+    }
+    return "";
+  };
+
+  const showFeedback = (message, type = "success") => {
+    if (!feedback) return;
+    feedback.hidden = false;
+    feedback.className = `action-feedback ${type}`;
+    feedback.textContent = message;
+  };
+
+  const syncSelectionState = () => {
+    const rows = rowCheckboxes();
+    const selected = rows.filter((item) => item.checked).length;
+    const total = rows.length;
+
+    if (selectAllContacts) {
+      selectAllContacts.checked = total > 0 && selected === total;
+      selectAllContacts.indeterminate = selected > 0 && selected < total;
+    }
+
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.disabled = selected === 0;
+      deleteSelectedBtn.title = selected > 0
+        ? `Delete ${selected} selected candidate(s)`
+        : "Select candidates to delete";
+    }
+  };
+
+  const openModal = () => {
+    if (!modal) return;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    if (inlineMsg) inlineMsg.style.display = "none";
+    if (emailField) emailField.focus();
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    if (inlineMsg) inlineMsg.style.display = "none";
+  };
+
+  const openPasteModal = () => {
+    if (!pasteModal) return;
+    pasteModal.classList.add("open");
+    pasteModal.setAttribute("aria-hidden", "false");
+    if (pasteInlineMsg) pasteInlineMsg.style.display = "none";
+    if (pasteSummary) pasteSummary.textContent = "Paste lines to preview candidate count.";
+    if (pasteInput) pasteInput.focus();
+  };
+
+  const closePasteModal = () => {
+    if (!pasteModal) return;
+    pasteModal.classList.remove("open");
+    pasteModal.setAttribute("aria-hidden", "true");
+    if (pasteInlineMsg) pasteInlineMsg.style.display = "none";
+  };
+
+  const showInlineMsg = (message, type = "success") => {
+    if (!inlineMsg) return;
+    inlineMsg.style.display = "block";
+    inlineMsg.textContent = message;
+    inlineMsg.style.color = type === "error" ? "#b42318" : "#0f766e";
+  };
+
+  const showEmailHint = (message, type = "neutral") => {
+    if (!emailHint) return;
+    if (!message) {
+      emailHint.hidden = true;
+      emailHint.className = "email-validation-note";
+      emailHint.textContent = "";
+      return;
+    }
+    emailHint.hidden = false;
+    emailHint.className = `email-validation-note ${type === "error" ? "is-error" : "is-ok"}`;
+    emailHint.textContent = message;
+  };
+
+  const showPasteInlineMsg = (message, type = "success") => {
+    if (!pasteInlineMsg) return;
+    pasteInlineMsg.style.display = "block";
+    pasteInlineMsg.textContent = message;
+    pasteInlineMsg.style.color = type === "error" ? "#b42318" : "#0f766e";
+  };
+
+  const normalizeContactType = (raw) => {
+    const value = String(raw || "").trim().toLowerCase();
+    if (["recruiter", "hr", "employer", "company"].includes(value)) return "recruiter";
+    if (["jobseeker", "job seeker", "candidate", "candidate type", "candidate_type", "talent", "client"].includes(value)) return "jobseeker";
+    return "jobseeker";
+  };
+
+  const personalEmailDomains = new Set([
+    "gmail.com",
+    "googlemail.com",
+    "yahoo.com",
+    "yahoo.co.in",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "msn.com",
+    "icloud.com",
+    "me.com",
+    "aol.com",
+    "proton.me",
+    "protonmail.com",
+    "mail.com",
+    "gmx.com",
+    "rediffmail.com",
+  ]);
+
+  const getEmailDomain = (email) => {
+    const value = String(email || "").trim().toLowerCase();
+    const atIndex = value.lastIndexOf("@");
+    if (atIndex < 0) return "";
+    return value.slice(atIndex + 1);
+  };
+
+  const isPersonalEmail = (email) => personalEmailDomains.has(getEmailDomain(email));
+
+  const validateEmailForCandidateType = (email, contactType) => {
+    const domain = getEmailDomain(email);
+    if (!domain) return "Please enter a valid email address.";
+    if (contactType === "recruiter" && isPersonalEmail(email)) {
+      return "Recruiters must use a work email address.";
+    }
+    if (contactType === "jobseeker" && !isPersonalEmail(email)) {
+      return "Jobseekers must use a personal email address.";
+    }
+    return "";
+  };
+
+  const parsePastedCandidates = () => {
+    const text = String(pasteInput ? pasteInput.value : "");
+    const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const parsed = [];
+    const invalid = [];
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+    const seen = new Set();
+
+    lines.forEach((line, index) => {
+      const parts = line.split(/[,\t|]/).map((part) => part.trim()).filter(Boolean);
+      const emailIndex = parts.findIndex((part) => emailRegex.test(part));
+      if (emailIndex < 0) {
+        invalid.push(index + 1);
+        return;
+      }
+
+      const email = parts[emailIndex].toLowerCase();
+      if (seen.has(email)) return;
+      seen.add(email);
+
+      const rest = parts.filter((_, i) => i !== emailIndex);
+      let contactType = "";
+      if (rest.length) {
+        const maybeType = normalizeContactType(rest[rest.length - 1] || "");
+        if (maybeType === "recruiter" || maybeType === "jobseeker") {
+          contactType = maybeType;
+          rest.pop();
+        }
+      }
+      const firstName = rest[0] || "";
+      const lastName = rest[1] || "";
+      const phone = rest[2] || "";
+      const cityValue = rest.length >= 6 ? rest[3] || "" : rest.length >= 5 ? rest[3] || "" : "";
+      const stateValue = rest.length >= 6 ? rest[4] || "" : "";
+      const roleValue = rest.length >= 6 ? rest[5] || "" : rest.length >= 5 ? rest[4] || "" : rest[3] || "";
+      const payload = {
+        email,
+        first_name: firstName,
+        last_name: lastName,
+        phone,
+        city: cityValue,
+        state: stateValue,
+        company: contactType === "recruiter" ? roleValue : "",
+        title: contactType === "jobseeker" ? roleValue : "",
+        contact_type: contactType,
+      };
+      parsed.push(payload);
+    });
+
+    return { parsed, invalid, total: lines.length };
+  };
+
+  const refreshPasteSummary = () => {
+    if (!pasteSummary) return;
+    const { parsed, invalid, total } = parsePastedCandidates();
+    const skipped = total - parsed.length - invalid.length;
+    pasteSummary.textContent = `Ready: ${parsed.length} | Invalid: ${invalid.length} | Duplicates skipped: ${Math.max(skipped, 0)}`;
+  };
+
+  const isCreateReady = () => !!(emailField && emailField.value.trim());
+
+  const syncRoleField = () => {
+    if (!candidateTypeField || !roleField || !roleLabel || !roleInput) return;
+    const selectedType = String(candidateTypeField.value || "jobseeker").toLowerCase();
+    if (selectedType === "recruiter") {
+      roleLabel.textContent = "Organization name";
+      roleInput.name = "company";
+      roleInput.placeholder = "e.g. Acme Staffing";
+      roleInput.autocomplete = "organization";
+      if (roleHint) roleHint.textContent = "Use the company or organization name for recruiters.";
+    } else {
+      roleLabel.textContent = "Job title";
+      roleInput.name = "title";
+      roleInput.placeholder = "e.g. Talent Acquisition Manager";
+      roleInput.autocomplete = "organization-title";
+      if (roleHint) roleHint.textContent = "Use the candidate's current or target job title for jobseekers.";
+    }
+    roleField.dataset.candidateType = selectedType;
+    validateCurrentEmail(true);
+  };
+
+  const syncCreateState = () => {
+    const enabled = isCreateReady();
+    if (createBtn) {
+      createBtn.classList.toggle("is-enabled", enabled);
+      createBtn.disabled = !enabled;
+    }
+    if (createAnotherBtn) {
+      createAnotherBtn.classList.toggle("is-enabled", enabled);
+      createAnotherBtn.disabled = !enabled;
+    }
+  };
+
+  const validateCurrentEmail = async (quiet = false) => {
+    if (!emailField || !candidateTypeField) return true;
+    const email = String(emailField.value || "").trim();
+    const contactType = String(candidateTypeField.value || "jobseeker").toLowerCase();
+
+    if (!email) {
+      showEmailHint("");
+      return false;
+    }
+
+    const localError = validateEmailForCandidateType(email, contactType);
+    if (localError) {
+      showEmailHint(localError, "error");
+      return false;
+    }
+
+    const currentRequest = ++emailValidationRequest;
+    try {
+      const url = new URL("{% url 'contact_validate_email' %}", window.location.origin);
+      url.searchParams.set("email", email);
+      url.searchParams.set("contact_type", contactType);
+      const response = await fetch(url.toString(), {
+        headers: { "X-CSRFToken": getCsrfToken() },
+      });
+      const result = await response.json();
+      if (currentRequest !== emailValidationRequest) return false;
+      if (!response.ok || !result || !result.ok || result.valid === false) {
+        showEmailHint((result && result.message) || "Email validation failed.", "error");
+        return false;
+      }
+      showEmailHint("");
+      return true;
+    } catch (error) {
+      showEmailHint("");
+      return true;
+    }
+  };
+
+  if (openAdd) {
+    openAdd.addEventListener("click", () => {
+      syncRoleField();
+      openModal();
+    });
+  }
+
+  if (closeModalBtn) closeModalBtn.addEventListener("click", closeModal);
+  if (cancelModalBtn) cancelModalBtn.addEventListener("click", closeModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  if (pasteModal) {
+    pasteModal.addEventListener("click", (e) => {
+      if (e.target === pasteModal) closePasteModal();
+    });
+  }
+
+  if (candidateTypeField) {
+    candidateTypeField.addEventListener("change", syncRoleField);
+    candidateTypeField.addEventListener("input", syncRoleField);
+    candidateTypeField.addEventListener("click", syncRoleField);
+  }
+  syncRoleField();
+
+  if (emailField) {
+    emailField.addEventListener("input", () => {
+      if (emailValidationTimer) window.clearTimeout(emailValidationTimer);
+      emailValidationTimer = window.setTimeout(() => {
+        validateCurrentEmail(true);
+      }, 350);
+    });
+    emailField.addEventListener("blur", () => {
+      validateCurrentEmail(false);
+    });
+  }
+
+  const submitContact = async (addAnother = false) => {
+    if (!addForm) return;
+    const payload = Object.fromEntries(new FormData(addForm).entries());
+    if (!payload.email || !payload.email.trim()) {
+      showInlineMsg("Email is required to create a candidate.", "error");
+      return;
+    }
+    const selectedType = String(payload.contact_type || "jobseeker").toLowerCase();
+    const emailTypeError = validateEmailForCandidateType(payload.email, selectedType);
+    if (emailTypeError) {
+      showEmailHint(emailTypeError, "error");
+      showInlineMsg(emailTypeError, "error");
+      return;
+    }
+
+    const emailIsValid = await validateCurrentEmail(false);
+    if (!emailIsValid) {
+      showInlineMsg(emailHint && emailHint.textContent ? emailHint.textContent : "Please fix the email address before saving.", "error");
+      return;
+    }
+
+    try {
+      const response = await fetch("{% url 'contact_create' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify(payload),
+      });
+      let result = null;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        result = null;
+      }
+      if (!response.ok || !result || !result.ok) {
+        const fallback = response.status === 403
+          ? "Request blocked by security validation. Refresh and try again."
+          : "Unable to create candidate.";
+        const message = (result && result.message) || fallback;
+        showEmailHint(message, "error");
+        showInlineMsg(message, "error");
+        return;
+      }
+
+      showFeedback(result.message || "Candidate created.");
+
+      if (addAnother) {
+        addForm.reset();
+        syncCreateState();
+        showInlineMsg("Candidate created. Add another candidate.", "success");
+        if (emailField) emailField.focus();
+        return;
+      }
+
+      closeModal();
+      addForm.reset();
+      window.location.reload();
+    } catch (error) {
+      showInlineMsg("Request failed while creating contact.", "error");
+    }
+  };
+
+  const createContactPayload = async (payload) => {
+    const selectedType = String(payload.contact_type || payload.candidate_type || payload.type || "jobseeker").toLowerCase();
+    const emailTypeError = validateEmailForCandidateType(payload.email, selectedType);
+    if (emailTypeError) {
+      return { ok: false, result: { ok: false, message: emailTypeError }, status: 400 };
+    }
+    const response = await fetch("{% url 'contact_create' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCsrfToken(),
+      },
+      body: JSON.stringify(payload),
+    });
+    let result = null;
+    try {
+      result = await response.json();
+    } catch (parseError) {
+      result = null;
+    }
+    return { ok: response.ok && result && result.ok, result, status: response.status };
+  };
+
+  if (addForm) {
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await submitContact(false);
+    });
+  }
+
+  if (createBtn) createBtn.addEventListener("click", async () => submitContact(false));
+  if (createAnotherBtn) createAnotherBtn.addEventListener("click", async () => submitContact(true));
+  if (emailField) emailField.addEventListener("input", syncCreateState);
+  if (firstNameField) firstNameField.addEventListener("input", syncCreateState);
+  if (lastNameField) lastNameField.addEventListener("input", syncCreateState);
+  syncCreateState();
+
+  if (openImport) {
+    openImport.addEventListener("click", () => {
+      window.location.href = "{% url 'contact_import_page' %}";
+    });
+  }
+
+  if (openPaste) {
+    openPaste.addEventListener("click", () => {
+      openPasteModal();
+    });
+  }
+
+  if (closePasteModalBtn) closePasteModalBtn.addEventListener("click", closePasteModal);
+  if (cancelPasteBtn) cancelPasteBtn.addEventListener("click", closePasteModal);
+
+  if (pasteInput) {
+    pasteInput.addEventListener("input", refreshPasteSummary);
+  }
+
+  if (importPasteBtn) {
+    importPasteBtn.addEventListener("click", async () => {
+      const { parsed, invalid, total } = parsePastedCandidates();
+      if (!total) {
+        showPasteInlineMsg("Paste at least one candidate line.", "error");
+        return;
+      }
+      if (!parsed.length) {
+        showPasteInlineMsg("No valid candidate rows found. Include at least one email per line.", "error");
+        return;
+      }
+
+      importPasteBtn.disabled = true;
+      importPasteBtn.textContent = "Importing...";
+
+      let success = 0;
+      const failed = [];
+      for (let i = 0; i < parsed.length; i += 1) {
+        const res = await createContactPayload(parsed[i]);
+        if (res.ok) {
+          success += 1;
+        } else {
+          const msg = (res.result && res.result.message) || "Create failed.";
+          failed.push(`${parsed[i].email}: ${msg}`);
+        }
+      }
+
+      importPasteBtn.disabled = false;
+      importPasteBtn.textContent = "Import Candidates";
+
+      const summary = `Imported ${success}/${parsed.length}. Invalid lines: ${invalid.length}.`;
+      if (!failed.length) {
+        showFeedback(summary);
+        closePasteModal();
+        setTimeout(() => window.location.reload(), 200);
+        return;
+      }
+
+      const firstErrors = failed.slice(0, 2).join(" | ");
+      showPasteInlineMsg(`${summary} Failed: ${failed.length}. ${firstErrors}`, "error");
+    });
+  }
+
+  if (selectAllContacts) {
+    selectAllContacts.addEventListener("change", () => {
+      const checked = selectAllContacts.checked;
+      rowCheckboxes().forEach((item) => {
+        item.checked = checked;
+      });
+      syncSelectionState();
+    });
+  }
+
+  rowCheckboxes().forEach((item) => {
+    item.addEventListener("change", syncSelectionState);
+  });
+
+  if (deleteSelectedBtn) {
+    deleteSelectedBtn.addEventListener("click", async () => {
+      const selectedIds = rowCheckboxes()
+        .filter((item) => item.checked)
+        .map((item) => Number(item.value))
+        .filter((item) => Number.isInteger(item));
+
+      if (!selectedIds.length) {
+        showFeedback("Select at least one candidate to delete.", "error");
+        syncSelectionState();
+        return;
+      }
+
+      const confirmed = window.confirm(`Delete ${selectedIds.length} selected candidate(s)?`);
+      if (!confirmed) return;
+
+      deleteSelectedBtn.disabled = true;
+      try {
+        const response = await fetch("{% url 'contact_delete' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({ ids: selectedIds }),
+        });
+
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (parseError) {
+          result = null;
+        }
+
+        if (!response.ok || !result || !result.ok) {
+          const fallback = response.status === 403
+            ? "Delete request blocked by security validation. Refresh and try again."
+            : "Unable to delete selected candidates.";
+          showFeedback((result && result.message) || fallback, "error");
+          syncSelectionState();
+          return;
+        }
+
+        showFeedback(result.message || "Selected candidates deleted.");
+        setTimeout(() => window.location.reload(), 250);
+      } catch (error) {
+        showFeedback("Request failed while deleting selected candidates.", "error");
+        syncSelectionState();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && modal.classList.contains("open")) {
+      closeModal();
+    }
+    if (e.key === "Escape" && pasteModal && pasteModal.classList.contains("open")) {
+      closePasteModal();
+    }
+  });
+
+  syncSelectionState();
+
+  const applyCandidateTypeFilter = () => {
+    const selectedType = String(candidateTypeFilter ? candidateTypeFilter.value : "all").toLowerCase();
+    const rows = Array.from(document.querySelectorAll("tbody tr[data-contact-id]"));
+    const titleColumns = Array.from(document.querySelectorAll(".job-title-col"));
+    const companyColumns = Array.from(document.querySelectorAll(".company-col"));
+    const showBoth = selectedType === "all" || selectedType === "both";
+    const showJobTitle = showBoth || selectedType === "jobseeker";
+    const showCompany = showBoth || selectedType === "recruiter";
+
+    rows.forEach((row) => {
+      const rowType = String(row.dataset.contactType || "jobseeker").toLowerCase();
+      const shouldShow = selectedType === "all" || rowType === selectedType;
+      row.hidden = !shouldShow;
+      if (!shouldShow) {
+        const checkbox = row.querySelector(".contact-row-checkbox");
+        if (checkbox) checkbox.checked = false;
+      }
+    });
+
+    titleColumns.forEach((cell) => {
+      cell.hidden = !showJobTitle;
+    });
+    companyColumns.forEach((cell) => {
+      cell.hidden = !showCompany;
+    });
+
+    syncSelectionState();
+  };
+
+  if (candidateTypeFilter) {
+    candidateTypeFilter.addEventListener("change", applyCandidateTypeFilter);
+    applyCandidateTypeFilter();
+  }
+
+  const shell = document.querySelector(".table-shell");
+  if (shell) {
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    shell.addEventListener("mousedown", (e) => {
+      isDown = true;
+      shell.classList.add("dragging");
+      startX = e.pageX - shell.offsetLeft;
+      scrollLeft = shell.scrollLeft;
+    });
+
+    shell.addEventListener("mouseleave", () => {
+      isDown = false;
+      shell.classList.remove("dragging");
+    });
+
+    shell.addEventListener("mouseup", () => {
+      isDown = false;
+      shell.classList.remove("dragging");
+    });
+
+    shell.addEventListener("mousemove", (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - shell.offsetLeft;
+      const walk = (x - startX) * 1.25;
+      shell.scrollLeft = scrollLeft - walk;
+    });
+  }
+
+})();
+{% endblock %}
+
+{% block page_content %}
+<div class="contacts-page">
+  <section class="panel page-head">
+    <div class="head-row">
+      <h1 class="page-title">Candidates</h1>
+      <div class="head-actions">
+        <button id="delete-selected-btn" type="button" class="icon-square" aria-label="Delete selected candidates" title="Select candidates to delete" disabled>
+          <i data-feather="trash-2"></i>
+        </button>
+        <div class="add-contact-wrap">
+          <button
+            id="add-contacts-toggle"
+            class="btn-brand"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="add-contacts-menu"
+          >
+            Add candidates <i data-feather="chevron-down"></i>
+          </button>
+          <div id="add-contacts-menu" class="add-contact-menu" role="menu" aria-label="Add candidates actions">
+            <button type="button" class="menu-item" data-action="new-contact" role="menuitem"><i data-feather="user-plus"></i> Add single candidate</button>
+            <button type="button" class="menu-item" data-action="import-csv" role="menuitem"><i data-feather="upload"></i> Import from CSV</button>
+            <button type="button" class="menu-item" data-action="paste-list" role="menuitem"><i data-feather="clipboard"></i> Paste candidate list</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <div id="contact-action-feedback" hidden></div>
+    <div class="filter-bar">
+        <label class="filter-pill select-pill">
+          <select id="candidate-type-filter" class="filter-select" aria-label="Client recruiter filter">
+            <option value="all">Client / Recruiter</option>
+            <option value="jobseeker">Client</option>
+            <option value="recruiter">Recruiter</option>
+        </select>
+      </label>
+      <form method="get" class="filter-form">
+        <label for="per_page">Show</label>
+        <select name="per_page" id="per_page" onchange="this.form.submit()">
+          <option value="13" {% if per_page == 13 %}selected{% endif %}>Show All</option>
+          <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+          <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+          <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+        </select>
+        <span>per page</span>
+      </form>
+    </div>
+
+    <div class="table-shell">
+      <table>
+        <thead>
+          <tr>
+            <th class="cb-col">
+              <input id="select-all-contacts" class="cb" type="checkbox" aria-label="Select all contacts on this page">
+            </th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Candidate Type</th>
+            <th>Phone Number</th>
+            <th>City</th>
+            <th>State</th>
+            <th class="job-title-col">Job Title</th>
+            <th class="company-col">Company / Organization</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for contact in contacts %}
+          <tr data-contact-id="{{ contact.id }}" data-contact-type="{{ contact.contact_type|default:'jobseeker' }}">
+            <td class="cb-col">
+              <input
+                class="cb contact-row-checkbox"
+                type="checkbox"
+                value="{{ contact.id }}"
+                aria-label="Select {{ contact.email }}"
+              >
+            </td>
+            <td>
+              <div class="name-cell">
+                <span class="avatar">{{ contact.first_name|default_if_none:""|slice:":1" }}{{ contact.last_name|default_if_none:""|slice:":1" }}</span>
+                <span class="link">{{ contact.first_name }} {{ contact.last_name }}</span>
+              </div>
+            </td>
+            <td><span class="link">{{ contact.email }}</span></td>
+            <td>
+              {% if contact.contact_type == "recruiter" %}
+                <span class="type-badge recruiter">Recruiter</span>
+              {% else %}
+                <span class="type-badge jobseeker">Jobseeker</span>
+              {% endif %}
+            </td>
+            <td>{% if contact.phone %}{{ contact.phone }}{% else %}<span class="dash">--</span>{% endif %}</td>
+            <td>{% if contact.city %}{{ contact.city }}{% else %}<span class="dash">--</span>{% endif %}</td>
+            <td>{% if contact.state %}{{ contact.state }}{% else %}<span class="dash">--</span>{% endif %}</td>
+            <td class="job-title-col">
+              {% if contact.title %}
+                {{ contact.title }}
+              {% elif contact.contact_type == "recruiter" %}
+                <span class="dash">--</span>
+              {% else %}
+                <span class="dash">Job title</span>
+              {% endif %}
+            </td>
+            <td class="company-col">
+              {% if contact.company %}
+                {{ contact.company }}
+              {% elif contact.contact_type == "jobseeker" %}
+                <span class="dash">--</span>
+              {% else %}
+                <span class="dash">Organization name</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="contacts-empty-cell">
+              <div class="contacts-empty-icon"><i data-feather="users"></i></div>
+              <p class="contacts-empty-title">No Candidates Found</p>
+              <p class="contacts-empty-copy">Import CSV or add a single candidate to get started.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-foot">
+      <div class="page-foot-left">
+        Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ paginator.count }} candidates
+      </div>
+      <div class="page-foot-right">
+        <div class="page-nav">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&per_page={{ per_page }}"><i data-feather="chevron-left"></i> Prev</a>
+          {% else %}
+            <span class="disabled"><i data-feather="chevron-left"></i> Prev</span>
+          {% endif %}
+          <span class="page-num">{{ page_obj.number }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&per_page={{ per_page }}">Next <i data-feather="chevron-right"></i></a>
+          {% else %}
+            <span class="disabled">Next <i data-feather="chevron-right"></i></span>
+          {% endif %}
+        </div>
+        <span class="per-page-meta">{{ per_page }} per page</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sticky-footer">
+    <span>{{ paginator.count }} candidates in view</span>
+  </section>
+
+  <div id="add-contact-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-copy">
+          <h3 class="modal-title">Create Candidate</h3>
+          <p class="modal-subtitle">Add the key details and save.</p>
+        </div>
+        <button id="close-add-contact-modal" type="button" class="modal-close" aria-label="Close"><i data-feather="x"></i></button>
+      </div>
+      <form id="add-contact-form" class="modal-form">
+        <div class="form-stack">
+        <div class="field">
+          <label for="contact_type">Candidate type</label>
+          <select id="contact_type" name="contact_type">
+            <option value="jobseeker" selected>Jobseeker</option>
+            <option value="recruiter">Recruiter</option>
+          </select>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="name@example.com" required>
+            <div id="email-hint" class="email-validation-note" hidden></div>
+          </div>
+          <div class="field">
+            <label for="first_name">First name</label>
+            <input id="first_name" name="first_name" type="text" placeholder="First name">
+          </div>
+          <div class="field">
+            <label for="last_name">Last name</label>
+            <input id="last_name" name="last_name" type="text" placeholder="Last name">
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="text" placeholder="+1 555 123 4567">
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" placeholder="City">
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <input id="state" name="state" type="text" placeholder="State">
+          </div>
+          <div class="field" id="role-field" data-candidate-type="jobseeker">
+            <label id="role-label" for="role-input">Job title</label>
+            <input id="role-input" name="title" type="text" placeholder="e.g. Talent Acquisition Manager" autocomplete="organization-title">
+            <div id="role-hint" class="helper-note" style="text-align:left;margin:0;color:#64748b;">Use the candidate's current or target job title for jobseekers.</div>
+          </div>
+        </div>
+        <hr class="modal-divider">
+        <div id="add-contact-inline-msg" class="helper-note" style="text-align:left;display:none;margin:10px 0 0;"></div>
+      </form>
+      <div class="modal-actions">
+          <button id="create-contact-btn" type="button" class="btn-create">Create</button>
+          <button id="create-another-btn" type="button" class="btn-create-another">Create and add another</button>
+          <button id="cancel-add-contact" type="button" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="paste-candidates-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-copy">
+          <h3 class="modal-title">Paste Candidate List</h3>
+          <p class="modal-subtitle">Bulk add candidates from plain text lines.</p>
+        </div>
+        <button id="close-paste-candidates-modal" type="button" class="modal-close" aria-label="Close"><i data-feather="x"></i></button>
+      </div>
+      <div class="modal-form">
+        <p class="paste-note">Format per line: <strong>email, first name, last name, phone, city, state, job title / organization name, type</strong>. Only email is required. Type can be <strong>jobseeker</strong> or <strong>recruiter</strong>.</p>
+        <textarea id="paste-candidates-input" class="paste-input" placeholder="jane@example.com, Jane, Doe, +1-555-111-2222, Mumbai, MH, Acme Staffing, recruiter&#10;alex@example.com, Alex, Ray, Delhi, DL, Product Manager, jobseeker"></textarea>
+        <p id="paste-summary" class="paste-summary">Paste lines to preview candidate count.</p>
+        <div id="paste-inline-msg" class="helper-note" style="text-align:left;display:none;margin:10px 0 0;"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-paste-candidates" type="button" class="btn-secondary">Cancel</button>
+        <button id="import-paste-candidates" type="button" class="btn-create is-enabled" style="background:linear-gradient(145deg, #85004f 0%, #6f0042 100%);color:#fff;box-shadow:0 8px 18px rgba(133, 0, 79, 0.28);">Import Candidates</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1700" rx="36" fill="#f8fafc"/>
+  <rect width="1200" height="470" rx="36" fill="url(#hero)"/>
+  <text x="60" y="180" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="44" letter-spacing="2">MONTHLY UPDATE</text>
+  <text x="60" y="320" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="700">Company Newsletter</text>
+  <rect x="60" y="380" width="1080" height="2" fill="#fed7aa"/>
+  <rect x="60" y="560" width="520" height="320" rx="24" fill="#ffffff"/>
+  <rect x="620" y="560" width="520" height="320" rx="24" fill="#ffffff"/>
+  <text x="96" y="640" fill="#7c2d12" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700">Product News</text>
+  <text x="96" y="710" fill="#475569" font-family="Arial, Helvetica, sans-serif" font-size="34">New dashboard widgets</text>
+  <text x="96" y="770" fill="#475569" font-family="Arial, Helvetica, sans-serif" font-size="34">faster campaign insights.</text>
+  <text x="656" y="640" fill="#7c2d12" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700">Team Wins</text>
+  <text x="656" y="710" fill="#475569" font-family="Arial, Helvetica, sans-serif" font-size="34">3 launches completed</text>
+  <text x="656" y="770" fill="#475569" font-family="Arial, Helvetica, sans-serif" font-size="34">this month.</text>
+  <text x="60" y="980" fill="#1e293b" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700">Highlights</text>
+  <rect x="60" y="1030" width="1080" height="210" rx="22" fill="#ffffff"/>
+  <circle cx="100" cy="1095" r="9" fill="#ea580c"/>
+  <text x="130" y="1110" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="36">Customer NPS improved by 18% this quarter.</text>
+  <circle cx="100" cy="1170" r="9" fill="#ea580c"/>
+  <text x="130" y="1185" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="36">New templates published for HR and Finance teams.</text>
+  <rect x="60" y="1325" width="340" height="88" rx="44" fill="#ea580c"/>
+  <text x="126" y="1383" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700">Read More</text>
+  <text x="60" y="1590" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="30">Falayn Internal Communications</text>
+</svg>

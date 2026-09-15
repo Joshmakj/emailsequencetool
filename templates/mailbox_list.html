@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mailbox_title }}{% endblock %}
+
+{% block page_css %}
+.mailbox-page {
+  height: 100%;
+  overflow: auto;
+  padding: 20px;
+  background:
+    radial-gradient(860px 320px at 10% -120px, rgba(180, 0, 141, 0.16) 0%, rgba(180, 0, 141, 0) 72%),
+    radial-gradient(760px 320px at 90% -120px, rgba(133, 0, 79, 0.12) 0%, rgba(133, 0, 79, 0) 70%),
+    linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+}
+
+.mailbox-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.mailbox-head {
+  border-radius: 16px;
+  border: 1px solid #e6dbe5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+  padding: 14px 16px;
+}
+
+.mailbox-title {
+  margin: 0;
+  font-size: 36px;
+  letter-spacing: -0.02em;
+  color: #2d1431;
+}
+
+.mailbox-note {
+  margin: 4px 0 0;
+  color: #7b6781;
+  font-size: 13px;
+}
+
+.mailbox-shell {
+  border: 1px solid #e6dbe5;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+}
+
+.mail-tabs {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6ebf3;
+  background: linear-gradient(180deg, #f9fafe 0%, #f5f7fc 100%);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mail-tab {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #2b2f3a;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mail-tab.active {
+  border-color: #e6c9d9;
+  color: var(--brand);
+  background: linear-gradient(180deg, #fff8fd 0%, #fdf0f8 100%);
+}
+
+.mail-toolbar {
+  min-height: 46px;
+  border-bottom: 1px solid #eceff3;
+  padding: 0 10px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  color: #5f6368;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tb-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5f6368;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tb-btn:hover {
+  background: #f1f3f4;
+}
+
+.select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.select-box {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #9aa0a6;
+  border-radius: 2px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.select-box.active {
+  border-color: #1a73e8;
+  background: #e8f0fe;
+}
+
+.row-count {
+  font-size: 12px;
+  color: #5f6368;
+}
+
+.mail-list {
+  min-height: 420px;
+  margin: 8px 12px 12px;
+  border-radius: 14px;
+  border: 1px solid #dbe1ec;
+  background: #fff;
+  overflow: auto;
+}
+
+.mail-item {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 28px 28px 220px minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-bottom: 1px solid #edf1f7;
+  color: #1f2937;
+  transition: background 0.12s ease;
+}
+
+.mail-item.unread {
+  background: #fcfdff;
+}
+
+.mail-item:hover {
+  background: linear-gradient(90deg, #fff7fc 0%, #ffffff 72%);
+}
+
+.mail-item:last-child {
+  border-bottom: none;
+}
+
+.mail-check {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #9aa0a6;
+  border-radius: 2px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.mail-check.active {
+  border-color: #1a73e8;
+  background: #e8f0fe;
+}
+
+.mail-star {
+  width: 20px;
+  height: 20px;
+  color: #c4c7c5;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.mail-star.active {
+  color: #fbbc04;
+}
+
+.mail-sender {
+  font-size: 14px;
+  color: #7a0049;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-content {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+
+.mail-subject {
+  color: #202124;
+  font-weight: 700;
+}
+
+.mail-snippet {
+  color: #5f6368;
+  font-weight: 500;
+}
+
+.mail-time {
+  color: #5f6368;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.empty-state {
+  padding: 24px;
+  text-align: center;
+  color: #5f6368;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .mail-item {
+    grid-template-columns: 22px 22px minmax(0, 1fr) 70px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  .mail-sender {
+    display: none;
+  }
+
+  .mail-toolbar {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .toolbar-right {
+    justify-content: flex-end;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="mailbox-page">
+  <section class="mailbox-wrap">
+    <header class="mailbox-head">
+      <h1 class="mailbox-title">{{ mailbox_title }}</h1>
+      <p class="mailbox-note">{{ mailbox_note }}</p>
+    </header>
+
+    <section class="mailbox-shell">
+      <div class="mail-tabs">
+        <a class="mail-tab {% if current_view == 'sent_emails' %}active{% endif %}" href="{% url 'sent_emails' %}">Sent</a>
+        <a class="mail-tab {% if current_view == 'draft_emails' %}active{% endif %}" href="{% url 'draft_emails' %}">Draft</a>
+        <a class="mail-tab {% if current_view == 'starred_emails' %}active{% endif %}" href="{% url 'starred_emails' %}">Starred</a>
+        <a class="mail-tab {% if current_view == 'archived_emails' %}active{% endif %}" href="{% url 'archived_emails' %}">Archived</a>
+      </div>
+      <div class="mail-toolbar">
+        <div class="toolbar-left">
+          <div class="select-wrap">
+            <button class="select-box" id="select-all-toggle" type="button" aria-label="Select all"></button>
+            <button class="tb-btn" type="button" aria-label="Dropdown"><i data-feather="chevron-down"></i></button>
+          </div>
+          <button class="tb-btn" type="button" aria-label="Refresh"><i data-feather="refresh-cw"></i></button>
+          <button class="tb-btn" type="button" aria-label="More"><i data-feather="more-vertical"></i></button>
+        </div>
+        <div></div>
+        <div class="toolbar-right">
+          <span class="row-count" id="row-count">{{ mailbox_items|length }} conversation{% if mailbox_items|length != 1 %}s{% endif %}</span>
+          <button class="tb-btn" type="button" aria-label="Prev"><i data-feather="chevron-left"></i></button>
+          <button class="tb-btn" type="button" aria-label="Next"><i data-feather="chevron-right"></i></button>
+        </div>
+      </div>
+
+      <div class="mail-list">
+        {% for item in mailbox_items %}
+        <article class="mail-item {% if forloop.counter <= 2 %}unread{% endif %}" data-email-id="{{ item.id|default:'' }}">
+          <button class="mail-check" type="button" aria-label="Select row"></button>
+          <button class="mail-star {% if item.is_starred or current_view == 'starred_emails' %}active{% endif %}" type="button" aria-label="Star row">
+            <i data-feather="star"></i>
+          </button>
+          <div class="mail-sender">{{ item.to|default:"(No recipient)" }}</div>
+          <div class="mail-content">
+            <span class="mail-subject">{{ item.subject }}</span>
+            <span class="mail-snippet"> - {{ item.snippet }}</span>
+          </div>
+          <div class="mail-time">{{ item.time }}</div>
+        </article>
+        {% empty %}
+        <div class="empty-state">No conversations in {{ mailbox_title }}.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const rowChecks = Array.from(document.querySelectorAll(".mail-check"));
+  const rowStars = Array.from(document.querySelectorAll(".mail-star"));
+  const selectAllBtn = document.getElementById("select-all-toggle");
+
+  const refreshSelectAll = () => {
+    if (!selectAllBtn) return;
+    const allChecked = rowChecks.length > 0 && rowChecks.every((node) => node.classList.contains("active"));
+    selectAllBtn.classList.toggle("active", allChecked);
+  };
+
+  rowChecks.forEach((check) => {
+    check.addEventListener("click", () => {
+      check.classList.toggle("active");
+      refreshSelectAll();
+    });
+  });
+
+  rowStars.forEach((star) => {
+    star.addEventListener("click", () => {
+      star.classList.toggle("active");
+    });
+  });
+
+  if (selectAllBtn) {
+    selectAllBtn.addEventListener("click", () => {
+      const shouldSelectAll = !selectAllBtn.classList.contains("active");
+      rowChecks.forEach((check) => check.classList.toggle("active", shouldSelectAll));
+      selectAllBtn.classList.toggle("active", shouldSelectAll);
+    });
+  }
+
+  feather.replace({ width: 16, height: 16, strokeWidth: 2 });
+})();
+{% endblock %}

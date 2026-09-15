@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+
+{% block title %}Campaigns{% endblock %}
+
+{% block page_css %}
+.campaigns-page {
+  height: 100%;
+  overflow: auto;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 12% 0%, #fbe7f3 0%, transparent 28%),
+    radial-gradient(circle at 88% 2%, #f6e6f0 0%, transparent 26%),
+    linear-gradient(180deg, #faf6f9 0%, #f5f6fa 100%);
+}
+
+.campaigns-shell {
+  display: grid;
+  gap: 14px;
+}
+
+.campaigns-top {
+  border: 1px solid #ead6e2;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #8f2c69 0%, #a53f7b 55%, #bd5994 100%);
+  box-shadow: 0 18px 34px rgba(113, 28, 80, 0.24);
+  color: #fff;
+  padding: 18px 18px 16px;
+}
+
+.campaigns-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.campaigns-title {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.campaigns-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: rgba(255, 232, 246, 0.96);
+}
+
+.new-campaign-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.new-campaign-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.campaign-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.campaign-tab {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 12px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.campaign-tab .count {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.campaign-tab.active {
+  background: #fff;
+  color: var(--brand);
+  border-color: #fff;
+}
+
+.campaign-tab.active .count {
+  background: #f5dfec;
+}
+
+.campaign-panel {
+  border: 1px solid #ead6e2;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff9fd 100%);
+  box-shadow: 0 12px 28px rgba(66, 26, 56, 0.08);
+  overflow: hidden;
+}
+
+.campaign-panel-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid #f0e3ea;
+  flex-wrap: wrap;
+}
+
+.left-tools,
+.right-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.tool-pill,
+.tool-select,
+.search-tool {
+  border: 1px solid #ead8e3;
+  border-radius: 10px;
+  background: #fff;
+  height: 38px;
+  color: #5d4357;
+}
+
+.tool-pill {
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.tool-select {
+  min-width: 170px;
+  padding: 0 12px;
+}
+
+.search-tool {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px;
+  gap: 8px;
+}
+
+.search-tool i {
+  color: #9c8398;
+}
+
+.search-tool input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #5a4258;
+  width: 210px;
+}
+
+.icon-tool {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ead8e3;
+  border-radius: 10px;
+  background: #fff;
+  color: #8d7388;
+  display: grid;
+  place-items: center;
+}
+
+.icon-tool:hover {
+  background: #fbf1f7;
+  color: var(--brand);
+}
+
+.campaign-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.campaign-table thead th {
+  text-align: left;
+  font-size: 13px;
+  color: #856f83;
+  background: #faf2f7;
+  border-bottom: 1px solid #f0e3ea;
+  padding: 12px 14px;
+  font-weight: 700;
+}
+
+.campaign-table tbody td {
+  border-bottom: 1px solid #f4e8ef;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #492f45;
+}
+
+.campaign-table tbody tr:hover {
+  background: #fff8fc;
+}
+
+.status-pill {
+  border-radius: 999px;
+  border: 1px solid #e9d4e1;
+  padding: 4px 10px;
+  font-size: 12px;
+  display: inline-block;
+  background: #fff;
+}
+
+.status-pill.sent {
+  border-color: #badbc7;
+  color: #17643f;
+  background: #eefbf3;
+}
+
+.status-pill.running {
+  border-color: #d5c4e8;
+  color: #6a2da1;
+  background: #f5effd;
+}
+
+.status-pill.scheduled {
+  border-color: #f0d4b0;
+  color: #9c5a08;
+  background: #fff7ec;
+}
+
+.empty-state {
+  display: none;
+  min-height: 320px;
+  place-items: center;
+  text-align: center;
+  color: #7a6679;
+}
+
+.empty-state.show {
+  display: grid;
+}
+
+.empty-icon {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  border: 1px solid #ebd2e1;
+  background: linear-gradient(180deg, #fff 0%, #fdf3f9 100%);
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  position: relative;
+  box-shadow: 0 8px 20px rgba(133, 0, 79, 0.12);
+}
+
+.empty-icon i {
+  width: 28px;
+  height: 28px;
+}
+
+.empty-icon::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d86bc4;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 24px;
+  color: #321733;
+}
+
+.empty-copy {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .campaign-table {
+    min-width: 760px;
+  }
+
+  .campaign-table-wrap {
+    overflow-x: auto;
+  }
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="campaigns-page">
+  <section class="campaigns-shell">
+    <article class="campaigns-top">
+      <div class="campaigns-top-head">
+        <div>
+          <h1 class="campaigns-title">Campaigns</h1>
+          <p class="campaigns-sub">Regular sends for one-time blasts and sequences for timed follow-ups.</p>
+        </div>
+        <a href="{% url 'campaigns_new' %}" class="new-campaign-btn"><i data-feather="plus"></i>New Regular Campaign</a>
+      </div>
+
+      <div class="campaign-tabs" id="campaign-tabs">
+        <button type="button" class="campaign-tab active" data-tab="regular">Regular Campaigns <span class="count">{{ regular_count }}</span></button>
+        <button type="button" class="campaign-tab" data-tab="recurring">Recurring Campaigns <span class="count">{{ recurring_count }}</span></button>
+        <button type="button" class="campaign-tab" data-tab="sequence">Sequence Campaigns <span class="count">{{ sequence_count }}</span></button>
+      </div>
+    </article>
+
+    <article class="campaign-panel">
+      <div class="campaign-panel-tools">
+        <div class="left-tools">
+          <span class="tool-pill">Sort by</span>
+          <select class="tool-select" id="sort-select">
+            <option value="new">Date created desc</option>
+            <option value="name">Name A-Z</option>
+          </select>
+          <select class="tool-select" id="status-select">
+            <option value="all">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="saved">Saved</option>
+            <option value="sent">Sent</option>
+            <option value="running">Running</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="right-tools">
+          <label class="search-tool">
+            <i data-feather="search"></i>
+            <input id="campaign-search" type="text" placeholder="Search campaigns..." />
+          </label>
+          <button class="icon-tool" type="button" id="refresh-list"><i data-feather="refresh-cw"></i></button>
+        </div>
+      </div>
+
+      <div class="campaign-table-wrap">
+        <table class="campaign-table" id="campaign-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">Campaign</th>
+              <th>Recipients</th>
+              <th>Open rate</th>
+              <th>Click rate</th>
+              <th>Unsubscribes</th>
+              <th>Status</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr data-kind="{{ row.kind }}" data-name="{{ row.name|lower }}" data-status="{{ row.status_key }}">
+              <td>{{ row.name }}</td>
+              <td>{{ row.recipients }}</td>
+              <td>{{ row.open_rate }}</td>
+              <td>{{ row.click_rate }}</td>
+              <td>{{ row.unsubscribes }}</td>
+              <td><span class="status-pill {{ row.status_key }}">{{ row.status }}</span></td>
+              <td>{{ row.updated_label }}</td>
+            </tr>
+            {% empty %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="campaign-empty">
+        <div>
+          <div class="empty-icon"><i data-feather="send"></i></div>
+          <p class="empty-title">No Campaign Found</p>
+          <p class="empty-copy">Create your first campaign to start measuring results here.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+{% endblock %}
+
+{% block page_js %}
+const campaignTabs = Array.from(document.querySelectorAll(".campaign-tab"));
+const campaignRows = Array.from(document.querySelectorAll("#campaign-table tbody tr"));
+const campaignSearch = document.getElementById("campaign-search");
+const campaignStatus = document.getElementById("status-select");
+const campaignEmpty = document.getElementById("campaign-empty");
+const refreshButton = document.getElementById("refresh-list");
+
+let activeTab = "regular";
+
+function applyCampaignFilters() {
+  const query = (campaignSearch?.value || "").trim().toLowerCase();
+  const status = campaignStatus?.value || "all";
+  let visibleCount = 0;
+
+  campaignRows.forEach((row) => {
+    const rowKind = row.dataset.kind;
+    const rowName = row.dataset.name || "";
+    const rowStatus = row.dataset.status || "";
+
+    const tabMatch = rowKind === activeTab;
+    const searchMatch = !query || rowName.includes(query);
+    const statusMatch = status === "all" || rowStatus === status;
+
+    const show = tabMatch && searchMatch && statusMatch;
+    row.style.display = show ? "table-row" : "none";
+    if (show) visibleCount += 1;
+  });
+
+  if (campaignEmpty) {
+    campaignEmpty.classList.toggle("show", visibleCount === 0);
+  }
+}
+
+campaignTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    campaignTabs.forEach((item) => item.classList.remove("active"));
+    tab.classList.add("active");
+    activeTab = tab.dataset.tab;
+    applyCampaignFilters();
+  });
+});
+
+if (campaignSearch) {
+  campaignSearch.addEventListener("input", applyCampaignFilters);
+}
+
+if (campaignStatus) {
+  campaignStatus.addEventListener("change", applyCampaignFilters);
+}
+
+if (refreshButton) {
+  refreshButton.addEventListener("click", () => {
+    if (campaignSearch) campaignSearch.value = "";
+    if (campaignStatus) campaignStatus.value = "all";
+    applyCampaignFilters();
+  });
+}
+
+applyCampaignFilters();
+{% endblock %}

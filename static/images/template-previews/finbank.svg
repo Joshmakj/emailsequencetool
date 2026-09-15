@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#102a63"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1700" rx="36" fill="#f3f4f6"/>
+  <rect width="1200" height="500" rx="36" fill="url(#hero)"/>
+  <rect y="500" width="1200" height="1200" fill="#f3f4f6"/>
+  <text x="60" y="170" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="42" letter-spacing="2">WELCOME</text>
+  <text x="60" y="320" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="700">Welcome to Falayn</text>
+  <rect x="60" y="380" width="500" height="76" rx="38" fill="#ffffff"/>
+  <text x="112" y="430" fill="#1d4ed8" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700">Start Creating Emails</text>
+  <text x="60" y="690" fill="#1e293b" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700">Hi there,</text>
+  <text x="60" y="780" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="42">We are excited to have you here.</text>
+  <text x="60" y="860" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="42">Build beautiful campaigns in minutes,</text>
+  <text x="60" y="940" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="42">track performance, and grow faster.</text>
+  <rect x="60" y="1020" width="1080" height="2" fill="#cbd5e1"/>
+  <text x="60" y="1120" fill="#1e293b" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">What you can do next</text>
+  <circle cx="80" cy="1210" r="9" fill="#2563eb"/>
+  <text x="108" y="1222" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="38">Import contacts and segments</text>
+  <circle cx="80" cy="1290" r="9" fill="#2563eb"/>
+  <text x="108" y="1302" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="38">Pick a ready-made template</text>
+  <circle cx="80" cy="1370" r="9" fill="#2563eb"/>
+  <text x="108" y="1382" fill="#334155" font-family="Arial, Helvetica, sans-serif" font-size="38">Send your first campaign today</text>
+  <text x="60" y="1590" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="30">Falayn Team</text>
+</svg>

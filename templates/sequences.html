@@ -1,0 +1,651 @@
+{% extends "base.html" %}
+
+{% block title %}Sequences{% endblock %}
+
+{% block page_css %}
+.sequences-page {
+  height: 100%;
+  overflow: auto;
+  padding: 20px;
+  background:
+    radial-gradient(860px 320px at 10% -120px, rgba(180, 0, 141, 0.16) 0%, rgba(180, 0, 141, 0) 72%),
+    radial-gradient(760px 320px at 90% -120px, rgba(133, 0, 79, 0.12) 0%, rgba(133, 0, 79, 0) 70%),
+    linear-gradient(180deg, #f7f7fb 0%, #f1f4f9 100%);
+}
+
+.seq-shell { display: grid; gap: 16px; }
+
+.seq-head {
+  border-radius: 16px;
+  border: 1px solid #e6dbe5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.seq-title { margin: 0; font-size: 36px; letter-spacing: -0.02em; color: #2d1431; }
+.seq-sub { margin: 4px 0 0; color: #7b6781; font-size: 13px; }
+.seq-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-square {
+  height: 36px;
+  width: 36px;
+  border: 1px solid #c9d0dd;
+  border-radius: 9px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-square:hover {
+  border-color: #dfbfd2;
+  background: #fff7fc;
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.icon-square:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+.seq-btn {
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid #d8deea;
+  background: #fff;
+  color: #34435f;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seq-btn.primary {
+  border-color: #85004f;
+  background: linear-gradient(140deg, #85004f 0%, #69003f 100%);
+  color: #fff;
+}
+
+.seq-panel {
+  border-radius: 16px;
+  border: 1px solid #e6dbe5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 34px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(133, 0, 79, 0.09);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.action-feedback {
+  margin: 10px 12px 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.action-feedback.success {
+  background: #eafaf1;
+  border: 1px solid #b8e7ca;
+  color: #1f6a43;
+}
+
+.action-feedback.error {
+  background: #fff1f2;
+  border: 1px solid #f9c7ce;
+  color: #9f1239;
+}
+
+.seq-tabs {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6ebf3;
+  background: linear-gradient(180deg, #f9fafe 0%, #f5f7fc 100%);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seq-tab {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #2b2f3a;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.seq-tab.active {
+  border-color: #e6c9d9;
+  color: var(--brand);
+  background: linear-gradient(180deg, #fff8fd 0%, #fdf0f8 100%);
+}
+
+.seq-table-wrap {
+  margin: 8px 12px 12px;
+  border-radius: 14px;
+  border: 1px solid #dbe1ec;
+  background: #fff;
+  overflow: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.seq-table-wrap::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.seq-table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+}
+
+.seq-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #243042;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #f7f9fd 0%, #eef2f8 100%);
+  border-bottom: 1px solid #dce2ee;
+  border-right: 1px solid #e2e7f1;
+}
+
+.seq-table tbody td {
+  height: 70px;
+  vertical-align: middle;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #1f2937;
+  border-bottom: 1px solid #edf1f7;
+  border-right: 1px solid #f0f3f8;
+  white-space: nowrap;
+}
+
+.seq-table th:last-child,
+.seq-table td:last-child { border-right: none; }
+
+.seq-table tbody tr:nth-child(even) { background: #fcfdff; }
+.seq-table tbody tr:hover { background: linear-gradient(90deg, #fff7fc 0%, #ffffff 72%); }
+
+.cb {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c5cedc;
+  border-radius: 4px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.seq-name {
+  color: #8a1b62;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.seq-meta {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seq-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #e5ccdc;
+  background: #fff6fb;
+  color: #8a1b62;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+}
+
+.seq-chip.time {
+  border-color: #cfe0f6;
+  background: #f4f9ff;
+  color: #2f5f92;
+}
+
+.status-pill {
+  border-radius: 999px;
+  border: 1px solid #d7dce5;
+  background: #fff;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill.running { border-color: #d9d3ff; color: #5d4fd9; background: #f3f0ff; }
+.status-pill.scheduled { border-color: #f2dfc7; color: #a56110; background: #fff7ef; }
+.status-pill.completed { border-color: #c9e5d5; color: #1e7a4f; background: #eefbf4; }
+.status-pill.draft { border-color: #d7dce5; color: #4a5a77; background: #fff; }
+.status-pill.paused { border-color: #f6d8b8; color: #a35a06; background: #fff6ed; }
+
+.action-group { display: inline-flex; gap: 8px; }
+.action-select {
+  min-height: 30px;
+  border-radius: 9px;
+  border: 1px solid #d7dce5;
+  background: #fff;
+  color: #34435f;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.action-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.action-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #d7dce5;
+  background: #fff;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+}
+
+.action-btn {
+  min-height: 30px;
+  border-radius: 9px;
+  border: 1px solid #d7dce5;
+  background: #fff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.action-btn.pause {
+  border-color: #f1d2b4;
+  color: #9a5300;
+  background: #fff9f3;
+}
+
+.action-btn.restart {
+  border-color: #d9d3ff;
+  color: #5d4fd9;
+  background: #f3f0ff;
+}
+
+.empty {
+  padding: 54px 20px;
+  text-align: center;
+  color: #7a6679;
+  font-weight: 700;
+}
+{% endblock %}
+
+{% block page_content %}
+<main class="sequences-page">
+  <section class="seq-shell">
+    <header class="seq-head">
+      <div>
+        <h1 class="seq-title">Sequences</h1>
+        <p class="seq-sub">Create and manage email sequences to engage your leads over time.</p>
+      </div>
+      <div class="seq-head-actions">
+        <button id="delete-selected-sequences-btn" type="button" class="icon-square" aria-label="Delete selected sequences" title="Select sequences to delete" disabled>
+          <i data-feather="trash-2"></i>
+        </button>
+        <a class="seq-btn primary" href="{% url 'email_sequence' %}"><i data-feather="plus"></i>Create Sequence</a>
+      </div>
+    </header>
+
+    <article class="seq-panel">
+      <div class="seq-tabs">
+        <button class="seq-tab active" type="button" data-status-filter="all">All Sequences</button>
+        <button class="seq-tab" type="button" data-status-filter="running">Active</button>
+        <button class="seq-tab" type="button" data-status-filter="draft">Draft</button>
+        <button class="seq-tab" type="button" data-status-filter="paused">Paused</button>
+        <button class="seq-tab" type="button" data-status-filter="completed">Completed</button>
+      </div>
+      <div id="sequence-action-feedback" class="action-feedback" hidden></div>
+
+      <div class="seq-table-wrap">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">
+                <input id="select-all-sequences" class="cb" type="checkbox" aria-label="Select all sequences">
+              </th>
+              <th>Sequence Name</th>
+              <th>Status</th>
+              <th>Steps</th>
+              <th>Total Emails</th>
+              <th>Created On</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr data-sequence-status="{{ row.status_key }}" data-campaign-id="{{ row.id }}">
+              <td>
+                <input class="cb sequence-row-checkbox" type="checkbox" value="{{ row.id }}" aria-label="Select {{ row.name }}">
+              </td>
+              <td>
+                <a class="seq-name" href="{% url 'email_sequence' %}?campaign_id={{ row.id }}">{{ row.name }}</a>
+                <div class="seq-meta">
+                  {% for chip in row.summary_tags %}
+                  <span class="seq-chip">{{ chip }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td><span class="status-pill {{ row.status_key }}">{{ row.status }}</span></td>
+              <td>{{ row.steps_count }} steps</td>
+              <td>{{ row.total_emails }} emails</td>
+              <td>{{ row.created_label }}<br><span style="color:#8ea0ba;font-size:12px;">{{ row.created_time }}</span></td>
+              <td>
+                <span class="action-group">
+                  <select class="action-select" data-seq-action-select data-campaign-id="{{ row.id }}" aria-label="Sequence actions for {{ row.name }}">
+                    <option value="">Actions</option>
+                    {% if row.can_run %}
+                    <option value="run">Run</option>
+                    {% endif %}
+                    {% if row.can_pause %}
+                    <option value="pause">Pause</option>
+                    {% endif %}
+                  </select>
+                  <span class="action-icon"><i data-feather="more-vertical"></i></span>
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="empty">No sequences yet. Click Create Sequence to get started.</td>
+            </tr>
+            {% endfor %}
+            <tr id="status-filter-empty-row" hidden>
+              <td colspan="7" class="empty">No sequences in this status.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+{% endblock %}
+
+{% block page_js %}
+(() => {
+  const actionUrl = "{% url 'sequence_campaign_action' %}";
+  const deleteUrl = "{% url 'sequences_delete' %}";
+  const deleteSelectedBtn = document.getElementById("delete-selected-sequences-btn");
+  const selectAllSequences = document.getElementById("select-all-sequences");
+  const statusTabs = Array.from(document.querySelectorAll(".seq-tab[data-status-filter]"));
+  const tableRows = Array.from(document.querySelectorAll(".seq-table tbody tr[data-sequence-status]"));
+  const rowCheckboxes = () => Array.from(document.querySelectorAll(".sequence-row-checkbox"));
+  const feedback = document.getElementById("sequence-action-feedback");
+  const filteredEmptyRow = document.getElementById("status-filter-empty-row");
+  let activeStatusFilter = "all";
+
+  const getCsrfToken = () => {
+    const name = "csrftoken=";
+    const decodedCookie = decodeURIComponent(document.cookie || "");
+    const parts = decodedCookie.split(";");
+    for (let i = 0; i < parts.length; i += 1) {
+      const item = parts[i].trim();
+      if (item.indexOf(name) === 0) {
+        return item.substring(name.length, item.length);
+      }
+    }
+    return "";
+  };
+
+  const showFeedback = (message, type = "success") => {
+    if (!feedback) return;
+    feedback.hidden = false;
+    feedback.classList.remove("success", "error");
+    feedback.classList.add(type === "error" ? "error" : "success");
+    feedback.textContent = message;
+  };
+
+  const statusLabels = {
+    draft: "Draft",
+    scheduled: "Scheduled",
+    running: "Running",
+    paused: "Paused",
+    completed: "Completed",
+  };
+
+  const statusClassNames = ["draft", "scheduled", "running", "paused", "completed"];
+
+  const setRowStatus = (row, statusKey) => {
+    const normalized = String(statusKey || "").toLowerCase();
+    row.dataset.sequenceStatus = normalized;
+    const statusPill = row.querySelector(".status-pill");
+    if (statusPill) {
+      statusPill.textContent = statusLabels[normalized] || normalized || "Unknown";
+      statusPill.classList.remove(...statusClassNames);
+      if (normalized) {
+        statusPill.classList.add(normalized);
+      }
+    }
+  };
+
+  const renderRowActionSelect = (row, statusKey) => {
+    const actionCell = row.querySelector("td:last-child");
+    if (!actionCell) return;
+
+    const normalized = String(statusKey || "").toLowerCase();
+    const canRun = normalized === "paused" || normalized === "scheduled";
+    const canPause = normalized === "running";
+    const options = ["<option value=\"\">Actions</option>"];
+    if (canRun) options.push("<option value=\"run\">Run</option>");
+    if (canPause) options.push("<option value=\"pause\">Pause</option>");
+
+    actionCell.innerHTML = `
+      <span class="action-group">
+        <select class="action-select" data-seq-action-select data-campaign-id="${row.dataset.campaignId || ""}" aria-label="Sequence actions">
+          ${options.join("")}
+        </select>
+        <span class="action-icon"><i data-feather="more-vertical"></i></span>
+      </span>
+    `;
+  };
+
+  const refreshActionWidgets = () => {
+    if (window.feather && typeof window.feather.replace === "function") {
+      window.feather.replace();
+    }
+  };
+
+  const syncSelectionState = () => {
+    const rows = rowCheckboxes();
+    const total = rows.length;
+    const selected = rows.filter((item) => item.checked).length;
+
+    if (selectAllSequences) {
+      selectAllSequences.checked = total > 0 && selected === total;
+      selectAllSequences.indeterminate = selected > 0 && selected < total;
+    }
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.disabled = selected === 0;
+      deleteSelectedBtn.title = selected > 0
+        ? `Delete ${selected} selected sequence(s)`
+        : "Select sequences to delete";
+    }
+  };
+
+  const applyStatusFilter = (statusFilter) => {
+    activeStatusFilter = (statusFilter || "all").toLowerCase();
+    const matchesFilter = (rowStatus) => {
+      if (activeStatusFilter === "all") return true;
+      if (activeStatusFilter === "running") {
+        return rowStatus === "running" || rowStatus === "scheduled";
+      }
+      return rowStatus === activeStatusFilter;
+    };
+    let visibleCount = 0;
+    tableRows.forEach((row) => {
+      const rowStatus = String(row.dataset.sequenceStatus || "").toLowerCase();
+      const visible = matchesFilter(rowStatus);
+      row.hidden = !visible;
+      if (visible) visibleCount += 1;
+      const checkbox = row.querySelector(".sequence-row-checkbox");
+      if (!visible && checkbox) checkbox.checked = false;
+    });
+    if (filteredEmptyRow) {
+      filteredEmptyRow.hidden = visibleCount !== 0;
+    }
+    syncSelectionState();
+  };
+
+  if (selectAllSequences) {
+    selectAllSequences.addEventListener("change", () => {
+      const checked = selectAllSequences.checked;
+      rowCheckboxes().forEach((item) => {
+        item.checked = checked;
+      });
+      syncSelectionState();
+    });
+  }
+  rowCheckboxes().forEach((item) => {
+    item.addEventListener("change", syncSelectionState);
+  });
+
+  statusTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      statusTabs.forEach((item) => item.classList.toggle("active", item === tab));
+      applyStatusFilter(tab.dataset.statusFilter || "all");
+    });
+  });
+
+  if (deleteSelectedBtn) {
+    deleteSelectedBtn.addEventListener("click", async () => {
+      const selectedIds = rowCheckboxes()
+        .filter((item) => item.checked)
+        .map((item) => Number.parseInt(item.value, 10))
+        .filter((value) => Number.isFinite(value));
+
+      if (!selectedIds.length) {
+        showFeedback("Select at least one sequence to delete.", "error");
+        return;
+      }
+
+      const confirmed = window.confirm(`Delete ${selectedIds.length} selected sequence(s)?`);
+      if (!confirmed) return;
+
+      deleteSelectedBtn.disabled = true;
+      try {
+        const response = await fetch(deleteUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({ ids: selectedIds }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          showFeedback(result.message || "Unable to delete selected sequences.", "error");
+          deleteSelectedBtn.disabled = false;
+          syncSelectionState();
+          return;
+        }
+        showFeedback(result.message || "Selected sequences deleted.");
+        setTimeout(() => window.location.reload(), 220);
+      } catch (_error) {
+        showFeedback("Request failed while deleting selected sequences.", "error");
+        deleteSelectedBtn.disabled = false;
+        syncSelectionState();
+      }
+    });
+  }
+
+  document.addEventListener("change", async (event) => {
+    const select = event.target;
+    if (!select || !select.matches("[data-seq-action-select]")) return;
+
+    const campaignId = Number.parseInt(select.dataset.campaignId || "", 10);
+    const action = (select.value || "").trim().toLowerCase();
+    if (!campaignId || !action) return;
+
+    select.disabled = true;
+    try {
+      const response = await fetch(actionUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify({
+          campaign_id: campaignId,
+          action,
+        }),
+      });
+      const responseText = await response.text();
+      let result = {};
+      try {
+        result = responseText ? JSON.parse(responseText) : {};
+      } catch (_parseError) {
+        result = {};
+      }
+      if (!response.ok || !result.ok) {
+        showFeedback(result.message || `Action failed (${response.status}).`, "error");
+        select.disabled = false;
+        select.value = "";
+        return;
+      }
+
+      const row = select.closest("tr");
+      if (row) {
+        if (result.status) {
+          setRowStatus(row, result.status);
+          renderRowActionSelect(row, result.status);
+          refreshActionWidgets();
+        }
+        applyStatusFilter(activeStatusFilter);
+        syncSelectionState();
+      }
+
+      showFeedback(
+        result.message || "Sequence updated.",
+        result.tick_error ? "error" : "success"
+      );
+    } catch (_error) {
+      showFeedback("Action failed. Please try again.", "error");
+      select.disabled = false;
+      select.value = "";
+    }
+  });
+
+  syncSelectionState();
+  applyStatusFilter("all");
+
+  const refreshIntervalMs = 30000;
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") {
+      window.location.reload();
+    }
+  }, refreshIntervalMs);
+})();
+{% endblock %}
